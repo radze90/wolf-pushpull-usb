@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wolf-pushpull-usb"
+version = "0.1.0"
+description = "WOLF PushPull RLS-K über USB HID auslesen, sichern und steuern"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "hidapi>=0.14; sys_platform != 'linux'",
+]
+
+[project.scripts]
+wolf-pushpull-usb = "wolf_pushpull.cli:main"
+
+[tool.setuptools]
+packages = ["wolf_pushpull"]
+
+[tool.ruff]
+line-length = 79
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]

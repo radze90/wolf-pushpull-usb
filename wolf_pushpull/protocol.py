@@ -1,0 +1,108 @@
+"""USB-Leseanfragen, Antwortprüfung und Parametertabellen."""
+
+import struct
+import time
+
+from .profile import PROFILE, WIRE
+from .values import interpret, scalar
+
+
+def exchange(dev, param, seq, sub_id=0, count=1):
+    """Lies einen Parameter und verwerfe verspätete USB-Antworten."""
+    text_request = (
+        param in PROFILE and PROFILE[param][1] == "String" and count == 254
+    )
+    if (
+        not text_request
+        and count != 1
+        and (param not in (51, 52, 56, 57, 58) or not 1 <= count <= 28)
+    ):
+        raise ValueError("Blockabfrage nur für Metadaten")
+    # Nur der ausgehende Report benötigt die führende Report-ID 0.
+    packet = struct.pack("<BBBHHH56x", 0, seq, 6, param, sub_id, count)
+    requested = count
+    sent = dev.write(packet)
+    if sent != len(packet):
+        raise OSError("Anfrage unvollständig")
+    deadline = time.monotonic() + 2
+    while True:
+        remaining = int((deadline - time.monotonic()) * 1000)
+        if remaining <= 0:
+            raise TimeoutError(
+                "Keine passende Antwort innerhalb von zwei Sekunden"
+            )
+        data = bytes(dev.read(65, remaining))
+        if not data:
+            raise TimeoutError("Keine Antwort innerhalb von zwei Sekunden")
+        if len(data) == 65 and data[0] == 0:
+            data = data[1:]
+        if len(data) != 64:
+            raise ValueError(f"Unerwartete Antwortlänge {len(data)}")
+        run, code, number, sub, count = struct.unpack_from("<BBHHH", data)
+        if run != seq:
+            continue  # verspätete Antwort auf eine frühere Anfrage
+        if (
+            text_request
+            and (code, number, sub) == (6, param, sub_id)
+            and count <= 56
+        ):
+            end = 8 + count
+            return data[8:end]
+        if text_request:
+            raise ValueError(
+                f"Text {number}[{sub}]: Code {code}, Länge {count}"
+            )
+        if (code, number, sub, count) != (6, param, sub_id, requested):
+            raise ValueError(
+                f"Abweichende Antwort: Code={code}, ID={number}, "
+                f"Sub-ID={sub}, Anzahl={count}"
+            )
+        return data[8:]
+
+
+def metadata(session, columns):
+    count = scalar(50, session.get(50))
+    if not 1 <= count <= 4096:
+        raise ValueError(f"Parameteranzahl {count} unplausibel. Abbruch.")
+    rows = []
+    for start in range(0, count, 28):
+        length = min(28, count - start)
+        blocks = []
+        for pid in columns:
+            raw = exchange(
+                session.dev, pid, session.next_id(), sub_id=start, count=length
+            )
+            blocks.append(struct.unpack_from(f"<{length}H", raw))
+        rows.extend(zip(*blocks))
+    return rows
+
+
+def string_bytes(session, pid, slot):
+    # Das obere Byte wählt den Textplatz, das untere den Zeichenversatz.
+    buf = bytearray()
+    while len(buf) < 256:
+        data = exchange(
+            session.dev,
+            pid,
+            session.next_id(),
+            sub_id=(slot << 8) | len(buf),
+            count=254,
+        )
+        buf.extend(data)
+        if not buf:
+            return b""
+        if len(buf) >= buf[0] + 1:
+            end = 1 + buf[0]
+            return bytes(buf[1:end])
+        if len(data) < 56:
+            break
+    raise ValueError(f"Unvollständiger Text {pid}, Platz {slot}")
+
+
+def sample(session, pid, sub):
+    if PROFILE[pid][1] == "String":
+        raw = string_bytes(session, pid, sub)
+    else:
+        report = exchange(session.dev, pid, session.next_id(), sub_id=sub)
+        raw = report[: struct.calcsize("<" + WIRE[pid])]
+    return {"raw": raw.hex(), "value": interpret(pid, raw)}
