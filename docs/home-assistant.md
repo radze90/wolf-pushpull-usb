@@ -18,8 +18,12 @@ Fan1 und Fan2 ansteuern. Ein zusätzliches **RLS-LT** erhält seine Vorgaben
 |---|---|
 | RLS-K | Gemeinsame Lüftung, Schalter, Einstellungen und Anlagendiagnose |
 | FWL-PushPull-45 PWM 1 / 2 | Eine logische Gruppe für beide Kanäle der Steuerung. Eine Zuordnung einzelner Lüfter zu Räumen oder Leistungsteilen fehlt im Profil. |
-| FWL-PushPull RLS-LT / RLS 1–3 | Je ein Gerät pro konfiguriertem Erweiterungsplatz. 1201 = 1 lässt den Gerätetyp offen. 2 und 3 bezeichnen die Anzahl der Leistungsteile. 0 und die eigenen Slave-Rollen 4–6 erzeugen keine Erweiterungen. |
 | FWL-PushPull-30 1–3 | Ein Gerät je konfigurierter TwinUnit mit zwei Motoren und eigenen Sensoren. Die Einstellungen gelten gemeinsam. |
+
+Die RLS-K zeigt die Diagnose der Leistungsteile unter „Erweiterung“ mit
+Platznummer an. Beim Update von 0.3.0 werden diese Entitäten samt Kennungen
+übernommen und die leeren Erweiterungsgeräte entfernt. Gerätebezogene
+Automationen für ehemalige Erweiterungen müssen auf die RLS-K umgestellt werden.
 
 Eine Platznummer beschreibt die Konfiguration. Sie belegt keine Erreichbarkeit.
 Mit externem Modbus oder unbekanntem Busmodus bleiben die Messwerte der
@@ -80,6 +84,31 @@ deaktiviert ist.
 | 129:1 | Obere Feuchteschwelle der TwinUnits. | 50–85 % r. F. |
 | 133 | Legt die Dauer der Tasterfunktion fest. | 0–90 min, Schritt 5 min |
 
+### PP30 und PP45 vergleichen
+
+Im **Systembetrieb** folgt die TwinUnit im Normalbetrieb der RLS-K.
+Im **Automatikbetrieb** regelt sie die Luftmenge stufenlos anhand ihrer
+eigenen Sensorwerte. Aus, Extern Aus und Abluftbetrieb können weiterhin
+wirken. Parameter 104 gilt für alle TwinUnits. Eine manuelle Stufenvorgabe
+je PP30 ist im USB-Profil bisher nicht belegt.
+
+1. Ohne aktiven Sondermodus die Ausgangsstufe und den PP30-Betriebsmodus
+   notieren. An der RLS-K Stufe 1 wählen.
+2. Unter **Konfiguration → PP30 Betriebsmodus** auf **Automatikbetrieb**
+   wechseln. Die Rückmeldung abwarten und etwa eine Minute beobachten.
+3. Die zentrale Stufe für eine Minute auf 2 stellen und wieder auf 1 setzen.
+   PP45-Isttastgrade, PP30-Betriebszustand und beide PP30-Tastgrade vergleichen.
+4. Den ursprünglichen Betriebsmodus und die Ausgangsstufe wiederherstellen.
+   Die Einstellung 104 bleibt bis zur nächsten Änderung bestehen.
+
+Im Diagnoseexport zeigt `history` den Modus `twin_mode`, die zentrale Stufe
+`level_raw`, die Richtung `direction` und die PP45-Werte `actual_1` und
+`actual_2`. Unter `twins` stehen pro Platz `status`, `exhaust`, `pwm_1` und
+`pwm_2`. Bei Richtungswechseln können die Kanalwerte tauschen. Möglichst
+Messungen mit gleicher Richtung und ähnlicher Feuchte vergleichen.
+
+[WOLF-Bedienungsanleitung, Abschnitt 7.6](https://www.manualslib.de/manual/1162063/Wolf-Fwl-Pushpull.html?page=18)
+
 ### Zeitvorgaben und Anzeige
 
 | ID | Funktion | Werte |
@@ -113,8 +142,8 @@ werden separat unter 129 eingestellt.
 | 250 | PP45 | Restzeit bis zum Richtungswechsel in Sekunden, Rohwert geteilt durch 1.000. |
 | 254:0–1 | PP45 | Solltastgrad von PWM 1 und 2 in Prozent. |
 | 255:0–1 | PP45 | Aktueller Tastgrad je Kanal in Prozent. Die Drehzahl einzelner Motoren ist daraus nicht ablesbar. |
-| 285:0–2 | Erweiterung | Meldung „Stufe Aus“ je Platz. Index 0 gehört zu Platz 1. |
-| 286, 287 | Erweiterung | Fehler-ID und Unter-ID desselben Platzes. |
+| 285:0–2 | RLS-K | Meldung „Stufe Aus“ je Platz. Index 0 gehört zu Platz 1. |
+| 286, 287 | RLS-K | Fehler-ID und Unter-ID desselben Platzes. |
 | 290 | PP45 | Meldet die Umkehrung der Querlüftung. |
 
 ## Messwerte je TwinUnit

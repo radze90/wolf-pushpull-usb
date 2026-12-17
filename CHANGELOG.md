@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.3.1
+
+- Die RLS-K übernimmt die Diagnoseentitäten der Erweiterungen.
+- Der Diagnoseverlauf zeigt PP30-Betriebsmodus, Status und Tastgrade
+  beider Lüftergruppen für den direkten Vergleich.
+
 ## 0.3.0
 
 - Eigenes Gerät für beide PP45-Kanäle und je ein Gerät pro konfigurierter

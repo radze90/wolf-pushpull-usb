@@ -2,7 +2,7 @@
 
 Die inoffizielle Home-Assistant-Integration steuert die **FWL-PushPull RLS-K** lokal über USB.
 Sie regelt die gemeinsame Lüftungsstufe, schaltet Nachtruhe und Stoßlüftung
-und zeigt die Lüfterkanäle, Erweiterungen und TwinUnits als eigene Geräte an.
+und zeigt die PP45-Kanäle als Gruppe und die TwinUnits als eigene Geräte an.
 
 [Parameter in Home Assistant](docs/home-assistant.md) · [Kommandozeile und Sicherungen](docs/cli.md) · [USB-Katalog](PARAMETER.md) · [Änderungen](CHANGELOG.md)
 
@@ -12,7 +12,7 @@ und zeigt die Lüfterkanäle, Erweiterungen und TwinUnits als eigene Geräte an.
 |---|---|
 | Steuerung | WOLF FWL-PushPull RLS-K, USB-Gerät PP2x (`24a8:0000`), Seriennummer und passendes Profil mit 282 Parameter-IDs |
 | FWL-PushPull-45 | Ein gemeinsames Gerät für beide PWM-Kanäle mit Richtung, Soll- und Isttastgrad |
-| RLS-LT / RLS | Ein Diagnosegerät je konfiguriertem Erweiterungsplatz |
+| RLS-LT / RLS | Diagnose je Erweiterungsplatz an der RLS-K |
 | FWL-PushPull-30 | Eigenes Gerät je konfigurierter TwinUnit mit Status, Temperatur und Luftfeuchtigkeit |
 | Home Assistant | Ab 2026.3 unter Linux mit Zugriff auf das USB-HID-Gerät |
 
@@ -45,6 +45,10 @@ Ist keine bekannt, startet sie mit Stufe 1.
 **Nachtruhe** pausiert die Lüftung zeitweise. **Stoßlüftung** fordert zeitweise
 die höchste Stufe an. Zuerst die Dauer einstellen, dann den Schalter aktivieren.
 Für einen Stufenwechsel den laufenden Sondermodus beenden.
+
+Im [Automatikbetrieb der PP30](docs/home-assistant.md#pp30-und-pp45-vergleichen)
+regeln die TwinUnits ihren Luftstrom anhand der eigenen Sensorwerte.
+Die PP45 folgen weiter der Stufenvorgabe der RLS-K.
 
 ## Einstellmöglichkeiten der RLS-K
 

@@ -21,6 +21,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 HISTORY_KEYS = (
+    "twin_mode",
     "mode",
     "panel_level",
     "direction",
@@ -34,6 +35,8 @@ HISTORY_KEYS = (
     "remaining",
     "off_timer",
     "boost_timer",
+    "actual_1",
+    "actual_2",
     "filter_days",
     "filter_due",
     "night_timer",
@@ -116,6 +119,14 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
                     "utc": datetime.now(timezone.utc).isoformat(),
                     "duration_s": elapsed,
                     "failed": list(state.failures),
+                    "twins": [
+                        {
+                            key: twin[key]
+                            for key in ("status", "exhaust", "pwm_1", "pwm_2")
+                            if key in twin
+                        }
+                        for twin in state.twins
+                    ],
                     **sample,
                 }
             )

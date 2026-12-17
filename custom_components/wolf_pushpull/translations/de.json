@@ -49,7 +49,7 @@
         "name": "Abluftbetrieb"
       },
       "extension_off": {
-        "name": "Stufe Aus aktiv"
+        "name": "Erweiterung {slot} · Stufe Aus aktiv"
       },
       "external_input": {
         "name": "230-V-Eingang aktiv"
@@ -216,10 +216,10 @@
         "name": "Erweiterung (Code)"
       },
       "extension_error": {
-        "name": "Fehler-ID"
+        "name": "Erweiterung {slot} · Fehler-ID"
       },
       "extension_sub_error": {
-        "name": "Fehler-Unter-ID"
+        "name": "Erweiterung {slot} · Fehler-Unter-ID"
       },
       "fault_code": {
         "name": "Fehlercode"

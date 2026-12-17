@@ -25,14 +25,18 @@ class WolfEntity(CoordinatorEntity):
             number = slot + 1
             if self.extension:
                 identifier = f"{serial}_extension_{number}"
-                model = "FWL-PushPull RLS-LT / RLS"
+                self._attr_translation_placeholders = {"slot": str(number)}
             else:
                 identifier = f"{serial}_pp30_{number}"
                 model = "FWL-PushPull-30"
-            name = f"{model} {number}"
-        # Die verschobenen PP45-Sensoren behalten ihre bisherigen IDs.
+                name = f"{model} {number}"
+        # Die Gerätezuordnung ändert sich, die Entitätskennung bleibt.
         self._attr_unique_id = f"{identifier}_{key}"
-        if key in PP45 or key == "pp45_setting" or key.startswith("interval_"):
+        if self.extension:
+            identifier = serial
+        elif (
+            key in PP45 or key == "pp45_setting" or key.startswith("interval_")
+        ):
             identifier = f"{serial}_pp45"
             model = "FWL-PushPull-45"
             name = f"{model} PWM 1 / 2"
