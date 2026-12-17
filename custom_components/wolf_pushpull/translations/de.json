@@ -1,0 +1,125 @@
+{
+  "title": "WOLF PushPull USB",
+  "config": {
+    "step": {
+      "user": {
+        "title": "WOLF PushPull USB",
+        "description": "Verbinde genau eine RLS-K (PP2x) über USB mit Home Assistant. Beende andere USB-Zugriffe und versuche es erneut."
+      },
+      "confirm": {
+        "title": "RLS-K einrichten",
+        "description": "WOLF FWL-PushPull RLS-K über USB erkannt. Aktuelle Stufe {level}, konfigurierte TwinUnits {count}. Beim Einrichten bleiben alle Einstellungen unverändert."
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine USB-Antwort. USB-Durchreichung und laufende Programme prüfen.",
+      "invalid_device": "Keine eindeutige kompatible RLS-K gefunden. HIDRAW-Gerät, Seriennummer und Firmwareprofil prüfen.",
+      "permission": "Home Assistant Core benötigt Lese- und Schreibzugriff auf das HIDRAW-Gerät."
+    },
+    "abort": {
+      "already_configured": "Die Steuerung ist bereits eingerichtet."
+    }
+  },
+  "exceptions": {
+    "offline": {
+      "message": "Die RLS-K ist nicht erreichbar."
+    },
+    "write_failed": {
+      "message": "Stufe nicht bestätigt. Bitte Anlagenzustand prüfen. {reason}"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bus_errors": {
+        "name": "Busfehler"
+      },
+      "count": {
+        "name": "Konfigurierte TwinUnits"
+      },
+      "direction": {
+        "name": "Luftrichtung PWM 1 (Code)"
+      },
+      "filter_days": {
+        "name": "Filterrestlaufzeit"
+      },
+      "hours": {
+        "name": "Betriebsstunden"
+      },
+      "humidity": {
+        "name": "Luftfeuchtigkeit"
+      },
+      "level": {
+        "name": "Aktuelle Lüftungsstufe"
+      },
+      "mode": {
+        "name": "Betriebsart (Code)"
+      },
+      "pwm_1": {
+        "name": "Tastgrad Lüfter 1"
+      },
+      "pwm_2": {
+        "name": "Tastgrad Lüfter 2"
+      },
+      "remaining": {
+        "name": "Zeit bis zum Richtungswechsel"
+      },
+      "status": {
+        "name": "Betriebszustand",
+        "state": {
+          "off": "Aus",
+          "level_1": "Stufe 1",
+          "level_2": "Stufe 2",
+          "level_3": "Stufe 3",
+          "level_4": "Stufe 4",
+          "level_5": "Stufe 5",
+          "intensive": "Intensivlüftung",
+          "disconnected": "Keine Kommunikation",
+          "button": "Taster aktiv",
+          "exhaust": "Abluftbetrieb",
+          "sensor": "Sensorbetrieb",
+          "night": "Nachtruhe"
+        }
+      },
+      "target": {
+        "name": "Manuelle Stufenvorgabe"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "timeouts": {
+        "name": "Unbeantwortete Busanfragen"
+      }
+    },
+    "binary_sensor": {
+      "boost": {
+        "name": "Stoßlüftung"
+      },
+      "error": {
+        "name": "Gerätefehler"
+      },
+      "exhaust": {
+        "name": "Abluftbetrieb"
+      },
+      "fault": {
+        "name": "Anlagenstörung"
+      },
+      "filter_due": {
+        "name": "Filterwechsel fällig"
+      },
+      "lost": {
+        "name": "Busverbindung unterbrochen"
+      },
+      "modbus": {
+        "name": "Modbus aktiviert"
+      },
+      "night": {
+        "name": "Nachtruhe"
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "name": "Lüftung"
+      }
+    }
+  }
+}

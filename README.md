@@ -1,17 +1,115 @@
 # wolf-pushpull-usb
 
-Inoffizielles Python-Werkzeug für die **WOLF FWL-PushPull RLS-K**.
+Inoffizielle Home-Assistant-Integration und eigenständige Python-CLI für die
+**WOLF FWL-PushPull RLS-K** mit USB-Kennung `24a8:0000` (PP2x).
 
-`wolf_usb.py` liest die Raumluftsteuerung FWL-PushPull RLS-K aus, stellt die
-gemeinsame Lüftungsstufe ein und vergleicht Konfigurationen. Die bisherige
-Installation läuft auf dem Proxmox-Host über USB HID. Der Adapter RS485 TO ETH
-wird dafür nicht benötigt. Home Assistant und MQTT sind noch nicht angebunden.
+**Stand 0.1.0** · Erste Integrationsversion zur Erprobung. Die CLI wurde an
+einer RLS-K verwendet. Die Installation über HACS und der Betrieb der neuen
+Integration in HAOS müssen noch praktisch bestätigt werden.
 
+[Home Assistant](#home-assistant) · [CLI](#schnellstart-cli) ·
 [Bedienung](#bedienung) · [Lüfter und Sensoren](#lüfter-und-sensoren) ·
 [Sicherungen](#sicherungen) · [Fehlersuche](#fehlersuche) ·
 [Parameterverzeichnis](PARAMETER.md)
 
-## Schnellstart
+## Home Assistant
+
+Die Integration kommuniziert lokal mit der RLS-K. Die USB-Bibliothek ist im
+Integrationsordner enthalten. Für HA sind kein separates Python-Paket, kein
+MQTT-Broker, kein RS485-Adapter und keine YAML-Konfiguration erforderlich.
+
+### Voraussetzungen
+
+- Home Assistant ab 2026.3 unter Linux mit HACS. Diese Mindestversion ist
+  für die mitgelieferten lokalen [Integrationsbilder](https://developers.home-assistant.io/docs/creating_integration_brand/)
+  gewählt. Zielsystem ist Home Assistant OS.
+- Eine RLS-K mit USB-Datenkabel, eindeutiger Seriennummer und passendem
+  282-Parameter-Profil. Der Zugriff auf sysfs und das zugehörige
+  `/dev/hidraw*` muss **in Home Assistant Core** möglich sein.
+- Bei Proxmox das Gerät `24a8:0000` genau einer HAOS-VM zuweisen.
+  Auch konkurrierende Portzuordnungen anderer VMs prüfen. Der Host kann
+  das durchgereichte Gerät währenddessen nicht für die CLI nutzen.
+- Vor der Einrichtung Monitor, WOLF-Software und offene USB-Tests beenden.
+  Den bisherigen Zustand der Modbus-Einstellung beibehalten.
+
+### Über HACS installieren
+
+1. In HACS das Menü **⋮ → Benutzerdefinierte Repositories** öffnen.
+2. `https://github.com/radze90/wolf-pushpull-usb` als **Integration** hinzufügen.
+3. **WOLF PushPull USB** herunterladen und Home Assistant neu starten.
+4. **Einstellungen → Geräte & Dienste → Integration hinzufügen** öffnen
+   und **WOLF PushPull USB** auswählen.
+5. Die Integration sucht nun selbst nach dem PP2x. Sie prüft die Iststufe
+   (207), die Parametertabelle und die USB-Identität. Angezeigte Stufe und
+   Zahl der TwinUnits prüfen und die Einrichtung bestätigen.
+
+Die Suche startet im Einrichtungsdialog. Der USB-Pfad muss nicht eingegeben
+werden. Beim Einrichten und beim Neustart wird keine Lüftungsstufe geschrieben.
+Für die Installation muss der öffentliche Standardbranch die aktuelle
+Verzeichnisstruktur enthalten. Siehe [HACS-Anleitung](https://www.hacs.xyz/docs/faq/custom_repositories/).
+
+### Bedienung in Home Assistant
+
+Die Lüfterentität der RLS-K steuert die gemeinsame Stufe. Die Prozentangabe
+bezeichnet eine Stufe und ist unabhängig vom PWM-Tastgrad der Motoren.
+
+| HA-Vorgabe | Aus | 1–20 % | 21–40 % | 41–60 % | 61–80 % | 81–100 % |
+|---|---:|---:|---:|---:|---:|---:|
+| Stufe | 0 | 1 | 2 | 3 | 4 | 5 |
+| Rückmeldung | 0 % | 20 % | 40 % | 60 % | 80 % | 100 % |
+
+**Einschalten** übernimmt die letzte aktive Stufe der laufenden Integration.
+Ist nach einem Neustart noch keine aktive Stufe bekannt, wählt sie Stufe 1.
+Beim Einschalten einer laufenden Anlage ohne Prozentvorgabe bleibt die
+aktuelle Stufe erhalten. Die CLI führt ihren eigenen Stufenspeicher.
+
+Ein aktiver Anlagenfehler sperrt Schaltbefehle der Integration. Für Aus muss
+152 die Abschaltung freigeben. Zusätzlich gelten die weiter unten erklärten
+Prüfungen auf Automatik, Sonderbetrieb und übereinstimmende Stufen.
+Nur manuell angeforderte Stufenwechsel schreiben an 206. Eine unklare
+Quittung führt zum Rücklesen und nie zu einer automatischen Wiederholung.
+
+| Gerät | Entitäten |
+|---|---|
+| RLS-K | Lüftung, Iststufe, manuelle Vorgabe, Betriebsart und Richtung als Codes, Zeit bis zum Wechsel, Stoßlüftung, Nachtruhe |
+| RLS-K Wartung | Filterrestzeit, Filterwechsel fällig, Betriebsstunden, Anlagenstörung |
+| RLS-K Diagnose | Modbus, Zahl der TwinUnits, Busfehler, unbeantwortete Anfragen |
+| Je TwinUnit | Status, Feuchte (135), Temperatur (136), beide Tastgrade, Abluftbetrieb, Gerätefehler, Busverbindung unterbrochen |
+
+Nur die Lüfterentität ist schaltbar. Stoßlüftung und Nachtruhe sind Anzeigen.
+Die PP45 haben keine eigenen Raumregler in HA. Die Gerätebezeichnung
+„PushPull-30 1“ bezeichnet einen konfigurierten Platz. Raum erst nach
+eindeutiger Zuordnung vergeben. Bei aktivem Modbus sind die TwinUnit-Werte
+nicht verfügbar. Status 7 meldet einen Verbindungsverlust und sperrt die
+Messwerte des betroffenen Platzes. Entfernte Plätze bleiben als nicht
+verfügbar registriert.
+
+Die Integration liest etwa alle 15 Sekunden eine gemeinsame Messrunde.
+Die Restzeit ist eine Momentaufnahme. Bei fehlgeschlagener USB-Abfrage
+werden Entitäten nicht verfügbar. Die nächste Runde sucht den HID-Pfad neu
+und prüft vor der Wiederaufnahme die Geräteidentität und das Profil.
+Bei einem Tausch der Steuerung mit anderer Seriennummer neu einrichten.
+
+### Kurzer Funktionstest
+
+1. Stufe, Fehlerflag und TwinUnit-Werte mit der bekannten Anlage vergleichen.
+2. Am Bedienfeld eine zulässige Stufe wechseln und nach einer Messrunde
+   die Anzeige prüfen. PP30-Rückmeldungen können zeitversetzt eintreffen.
+3. Bei freigegebenem manuellem Betrieb über HA eine benachbarte Stufe
+   wählen, die Reaktion prüfen und die ursprüngliche Stufe wieder einstellen.
+4. Optional die Integration neu laden. Dabei darf keine Stufe wechseln.
+
+Wenn die Einrichtung fehlschlägt, in **Einstellungen → System → Protokolle**
+nach `wolf_pushpull` suchen. Bei fehlendem Gerät zuerst die USB-Zuordnung
+und den Zugriff in Core prüfen. Ein abweichendes Firmwareprofil wird
+abgewiesen. Die HA-Diagnosedatei enthält keine Seriennummer, USB-Pfade
+oder Feuchte- und Temperaturwerte der Räume.
+
+## Schnellstart CLI
+
+Die CLI bleibt unabhängig von Home Assistant verwendbar. Für USB-Befehle
+muss der Rechner selbst die RLS-K besitzen. Dateivergleiche bleiben offline
+möglich.
 
 Für den eingerichteten Proxmox-Host genügen diese lesenden Befehle.
 
@@ -24,7 +122,7 @@ python wolf_usb.py discover
 python wolf_usb.py status 24a8:0000
 ```
 
-## Installation und Aktualisierung
+## CLI installieren und aktualisieren
 
 Für den direkten Aufruf gehören `wolf_usb.py` und der gesamte Paketordner
 `wolf_pushpull/` nebeneinander. Auf Proxmox vor einer Aktualisierung den
@@ -265,6 +363,7 @@ Fehler, 2 eine unvollständige Auswertung oder ungültige Argumente und
 | [control.py](wolf_pushpull/control.py) | Stufenwechsel, Ein/Aus und letzte Stufe |
 | [diagnostics.py](wolf_pushpull/diagnostics.py) | Geräteerkennung, Diagnosegruppen und Monitor |
 | [groups.py](wolf_pushpull/groups.py) | Parameterlisten und Zuordnung der Statuscodes |
+| [levels.py](wolf_pushpull/levels.py) | Gemeinsame Stufenprüfung, einmaliges Schreiben und Rücklesen |
 | [profile.py](wolf_pushpull/profile.py) | 282 Firmwareparameter und Datentypen |
 | [protocol.py](wolf_pushpull/protocol.py) | USB-Leseprotokoll und Antwortprüfung |
 | [session.py](wolf_pushpull/session.py) | Sitzung, Profilprüfung und einzelne Konfigurationsschreibvorgänge |
@@ -273,10 +372,30 @@ Fehler, 2 eine unvollständige Auswertung oder ungültige Argumente und
 | [usb.py](wolf_pushpull/usb.py) | Linux hidraw und HIDAPI |
 | [values.py](wolf_pushpull/values.py) | Dekodierung, Wertebereiche, Einheiten und Anzeige |
 
-Für ein neues Repository nur Quellcode, `pyproject.toml`, `.gitignore` und
-die beiden Markdown-Dateien übernehmen. Die lokalen USB-Ausgaben können
-Gerätekennungen enthalten. Herstellerarchive und private Sicherungen gehören
-nicht in die Versionsverwaltung.
+### Home-Assistant-Code und Pflege
+
+HACS übernimmt den Ordner [custom_components/wolf_pushpull](custom_components/wolf_pushpull/).
+`config_flow.py` führt durch die Einrichtung. `client.py` kapselt blockierende
+USB-Zugriffe. `coordinator.py` führt sie in einem Hintergrundthread aus
+und serialisiert Lesen und Schalten. `entity.py`, `fan.py`, `sensor.py` und
+`binary_sensor.py` bilden die Daten in HA ab. Oberflächentexte liegen unter
+`translations/`. Die englische Vorlage steht in `strings.json`.
+
+Die gemeinsam eingesetzten Module in `wolf_pushpull/` sind die Quelle.
+Der Unterordner `custom_components/wolf_pushpull/api/` enthält ihre Kopie,
+damit HACS ohne weitere Installationsschritte auskommt. Nach Änderungen
+am gemeinsamen Code die Kopie aktualisieren und zusammen einchecken.
+
+```bash
+python3 tools/sync_api.py
+python3 tools/sync_api.py --check
+```
+
+Für den Upload gehören auch `hacs.json`, `manifest.json`, `strings.json`,
+beide Sprachdateien und `brand/icon.png` ins Repository. Für Updates die
+Integrationsversion in `manifest.json` erhöhen. Lokale USB-Ausgaben können
+Gerätekennungen enthalten. Herstellerarchive und private Sicherungen
+gehören nicht in die Versionsverwaltung.
 
 ## Technische Umsetzung
 
@@ -295,6 +414,5 @@ nicht in die Versionsverwaltung.
 5. `change_level` steuert die gemeinsame Stufe. `apply_config` behandelt
    Konfigurationsänderungen separat. `snapshot_diff` arbeitet nur mit Dateien.
 
-Die nächsten offenen Funktionen sind die Home-Assistant-Anbindung, eine
-mögliche Einzelsteuerung und der Filterreset. Bedienanleitungen dafür folgen
-erst nach Implementierung und Prüfung des jeweiligen Programmteils.
+Einzelsteuerung pro Raum, Auslösen von Sondermodi und Filterreset sind
+offen. Konfigurationssicherungen und Wiederherstellung bleiben CLI-Funktionen.

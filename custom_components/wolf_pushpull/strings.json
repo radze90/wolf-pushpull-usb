@@ -1,0 +1,125 @@
+{
+  "title": "WOLF PushPull USB",
+  "config": {
+    "step": {
+      "user": {
+        "title": "WOLF PushPull USB",
+        "description": "Connect exactly one RLS-K (PP2x) by USB to Home Assistant. Close other USB clients and retry."
+      },
+      "confirm": {
+        "title": "Set up RLS-K",
+        "description": "Found a WOLF FWL-PushPull RLS-K via USB. Current level {level}, configured TwinUnits {count}. Setup leaves all settings unchanged."
+      }
+    },
+    "error": {
+      "cannot_connect": "No USB response. Check USB passthrough and other clients.",
+      "invalid_device": "Expected one compatible RLS-K. Check the hidraw device, serial number and firmware profile.",
+      "permission": "Home Assistant Core needs read and write access to the hidraw device."
+    },
+    "abort": {
+      "already_configured": "The controller is already configured."
+    }
+  },
+  "exceptions": {
+    "offline": {
+      "message": "The RLS-K is unavailable."
+    },
+    "write_failed": {
+      "message": "Level not confirmed. Check the ventilation system. {reason}"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bus_errors": {
+        "name": "Bus errors"
+      },
+      "count": {
+        "name": "Configured TwinUnits"
+      },
+      "direction": {
+        "name": "PWM 1 direction (code)"
+      },
+      "filter_days": {
+        "name": "Filter life remaining"
+      },
+      "hours": {
+        "name": "Operating hours"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "level": {
+        "name": "Current level"
+      },
+      "mode": {
+        "name": "Operating mode (code)"
+      },
+      "pwm_1": {
+        "name": "Fan 1 duty cycle"
+      },
+      "pwm_2": {
+        "name": "Fan 2 duty cycle"
+      },
+      "remaining": {
+        "name": "Time until direction change"
+      },
+      "status": {
+        "name": "Operating state",
+        "state": {
+          "off": "Off",
+          "level_1": "Level 1",
+          "level_2": "Level 2",
+          "level_3": "Level 3",
+          "level_4": "Level 4",
+          "level_5": "Level 5",
+          "intensive": "Intensive ventilation",
+          "disconnected": "Disconnected",
+          "button": "Button active",
+          "exhaust": "Exhaust",
+          "sensor": "Sensor mode",
+          "night": "Night mode"
+        }
+      },
+      "target": {
+        "name": "Manual target level"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "timeouts": {
+        "name": "Unanswered bus requests"
+      }
+    },
+    "binary_sensor": {
+      "boost": {
+        "name": "Boost"
+      },
+      "error": {
+        "name": "Device fault"
+      },
+      "exhaust": {
+        "name": "Exhaust mode"
+      },
+      "fault": {
+        "name": "System fault"
+      },
+      "filter_due": {
+        "name": "Filter replacement due"
+      },
+      "lost": {
+        "name": "Bus connection lost"
+      },
+      "modbus": {
+        "name": "Modbus enabled"
+      },
+      "night": {
+        "name": "Night mode"
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "name": "Ventilation"
+      }
+    }
+  }
+}
