@@ -25,74 +25,13 @@
       "message": "The RLS-K is unavailable."
     },
     "write_failed": {
-      "message": "Level not confirmed. Check the ventilation system. {reason}"
+      "message": "Change not confirmed. Check the controller. {reason}"
     }
   },
   "entity": {
-    "sensor": {
-      "bus_errors": {
-        "name": "Bus errors"
-      },
-      "count": {
-        "name": "Configured TwinUnits"
-      },
-      "direction": {
-        "name": "PWM 1 direction (code)"
-      },
-      "filter_days": {
-        "name": "Filter life remaining"
-      },
-      "hours": {
-        "name": "Operating hours"
-      },
-      "humidity": {
-        "name": "Humidity"
-      },
-      "level": {
-        "name": "Current level"
-      },
-      "mode": {
-        "name": "Operating mode (code)"
-      },
-      "pwm_1": {
-        "name": "Fan 1 duty cycle"
-      },
-      "pwm_2": {
-        "name": "Fan 2 duty cycle"
-      },
-      "remaining": {
-        "name": "Time until direction change"
-      },
-      "status": {
-        "name": "Operating state",
-        "state": {
-          "off": "Off",
-          "level_1": "Level 1",
-          "level_2": "Level 2",
-          "level_3": "Level 3",
-          "level_4": "Level 4",
-          "level_5": "Level 5",
-          "intensive": "Intensive ventilation",
-          "disconnected": "Disconnected",
-          "button": "Button active",
-          "exhaust": "Exhaust",
-          "sensor": "Sensor mode",
-          "night": "Night mode"
-        }
-      },
-      "target": {
-        "name": "Manual target level"
-      },
-      "temperature": {
-        "name": "Temperature"
-      },
-      "timeouts": {
-        "name": "Unanswered bus requests"
-      }
-    },
     "binary_sensor": {
       "boost": {
-        "name": "Boost"
+        "name": "Boost active"
       },
       "error": {
         "name": "Device fault"
@@ -113,12 +52,181 @@
         "name": "Modbus enabled"
       },
       "night": {
-        "name": "Night mode"
+        "name": "Night mode active"
       }
     },
     "fan": {
       "ventilation": {
         "name": "Ventilation"
+      }
+    },
+    "number": {
+      "boost_duration": {
+        "name": "Boost duration"
+      },
+      "co2_max": {
+        "name": "Upper CO₂ limit"
+      },
+      "co2_min": {
+        "name": "Lower CO₂ limit"
+      },
+      "filter_interval": {
+        "name": "Filter interval in months"
+      },
+      "humidity_max": {
+        "name": "Sensor upper humidity limit"
+      },
+      "humidity_min": {
+        "name": "Sensor lower humidity limit"
+      },
+      "led_brightness": {
+        "name": "LED brightness"
+      },
+      "led_standby": {
+        "name": "Standby LED brightness"
+      },
+      "led_timeout": {
+        "name": "LED standby delay"
+      },
+      "night_duration": {
+        "name": "Night mode duration"
+      },
+      "twin_delay": {
+        "name": "PP30 button delay"
+      },
+      "twin_duration": {
+        "name": "PP30 button duration"
+      },
+      "twin_humidity_max": {
+        "name": "PP30 upper humidity limit"
+      },
+      "twin_humidity_min": {
+        "name": "PP30 lower humidity limit"
+      },
+      "voc_max": {
+        "name": "Upper VOC limit"
+      },
+      "voc_min": {
+        "name": "Lower VOC limit"
+      }
+    },
+    "select": {
+      "twin_button": {
+        "name": "PP30 button function",
+        "state": {
+          "exhaust": "Exhaust",
+          "intensive": "Intensive ventilation"
+        }
+      },
+      "twin_mode": {
+        "name": "PP30 operating mode",
+        "state": {
+          "automatic": "Automatic",
+          "system": "System"
+        }
+      },
+      "twin_sensor": {
+        "name": "PP30 sensor function",
+        "state": {
+          "exhaust": "Exhaust",
+          "intensive": "Intensive ventilation"
+        }
+      }
+    },
+    "sensor": {
+      "baud": {
+        "name": "Modbus baud rate"
+      },
+      "bus_address": {
+        "name": "Modbus address"
+      },
+      "bus_errors": {
+        "name": "Bus errors"
+      },
+      "count": {
+        "name": "Configured TwinUnits"
+      },
+      "direction": {
+        "name": "PWM 1 direction (code)"
+      },
+      "extension": {
+        "name": "Extension (code)"
+      },
+      "filter_days": {
+        "name": "Filter life remaining"
+      },
+      "hours": {
+        "name": "Operating hours"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "input_function": {
+        "name": "230 V input function (code)"
+      },
+      "level": {
+        "name": "Current level"
+      },
+      "mode": {
+        "name": "Operating mode (code)"
+      },
+      "off_allowed": {
+        "name": "Off permitted (0/1)"
+      },
+      "pp45_setting": {
+        "name": "Configured PP45 fans"
+      },
+      "pwm_1": {
+        "name": "Fan 1 duty cycle"
+      },
+      "pwm_2": {
+        "name": "Fan 2 duty cycle"
+      },
+      "radio": {
+        "name": "EnOcean enabled (0/1)"
+      },
+      "remaining": {
+        "name": "Time until direction change"
+      },
+      "sensor_setup": {
+        "name": "Sensor assignment (code)"
+      },
+      "status": {
+        "name": "Operating state",
+        "state": {
+          "off": "Off",
+          "level_1": "Level 1",
+          "level_2": "Level 2",
+          "level_3": "Level 3",
+          "level_4": "Level 4",
+          "level_5": "Level 5",
+          "intensive": "Intensive ventilation",
+          "disconnected": "Disconnected",
+          "button": "Button active",
+          "exhaust": "Exhaust",
+          "sensor": "Sensor mode",
+          "night": "Night mode"
+        }
+      },
+      "supply_delay": {
+        "name": "Supply air overrun in minutes"
+      },
+      "target": {
+        "name": "Manual target level"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "timeouts": {
+        "name": "Unanswered bus requests"
+      }
+    },
+    "switch": {
+      "boost": {
+        "name": "Boost"
+      },
+      "night": {
+        "name": "Night mode"
       }
     }
   }

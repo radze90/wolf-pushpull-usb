@@ -25,74 +25,13 @@
       "message": "Die RLS-K ist nicht erreichbar."
     },
     "write_failed": {
-      "message": "Stufe nicht bestätigt. Bitte Anlagenzustand prüfen. {reason}"
+      "message": "Änderung nicht sicher bestätigt. Zustand prüfen. {reason}"
     }
   },
   "entity": {
-    "sensor": {
-      "bus_errors": {
-        "name": "Busfehler"
-      },
-      "count": {
-        "name": "Konfigurierte TwinUnits"
-      },
-      "direction": {
-        "name": "Luftrichtung PWM 1 (Code)"
-      },
-      "filter_days": {
-        "name": "Filterrestlaufzeit"
-      },
-      "hours": {
-        "name": "Betriebsstunden"
-      },
-      "humidity": {
-        "name": "Luftfeuchtigkeit"
-      },
-      "level": {
-        "name": "Aktuelle Lüftungsstufe"
-      },
-      "mode": {
-        "name": "Betriebsart (Code)"
-      },
-      "pwm_1": {
-        "name": "Tastgrad Lüfter 1"
-      },
-      "pwm_2": {
-        "name": "Tastgrad Lüfter 2"
-      },
-      "remaining": {
-        "name": "Zeit bis zum Richtungswechsel"
-      },
-      "status": {
-        "name": "Betriebszustand",
-        "state": {
-          "off": "Aus",
-          "level_1": "Stufe 1",
-          "level_2": "Stufe 2",
-          "level_3": "Stufe 3",
-          "level_4": "Stufe 4",
-          "level_5": "Stufe 5",
-          "intensive": "Intensivlüftung",
-          "disconnected": "Keine Kommunikation",
-          "button": "Taster aktiv",
-          "exhaust": "Abluftbetrieb",
-          "sensor": "Sensorbetrieb",
-          "night": "Nachtruhe"
-        }
-      },
-      "target": {
-        "name": "Manuelle Stufenvorgabe"
-      },
-      "temperature": {
-        "name": "Temperatur"
-      },
-      "timeouts": {
-        "name": "Unbeantwortete Busanfragen"
-      }
-    },
     "binary_sensor": {
       "boost": {
-        "name": "Stoßlüftung"
+        "name": "Stoßlüftung aktiv"
       },
       "error": {
         "name": "Gerätefehler"
@@ -113,12 +52,181 @@
         "name": "Modbus aktiviert"
       },
       "night": {
-        "name": "Nachtruhe"
+        "name": "Nachtruhe aktiv"
       }
     },
     "fan": {
       "ventilation": {
         "name": "Lüftung"
+      }
+    },
+    "number": {
+      "boost_duration": {
+        "name": "Dauer der Stoßlüftung"
+      },
+      "co2_max": {
+        "name": "CO₂-Obergrenze"
+      },
+      "co2_min": {
+        "name": "CO₂-Untergrenze"
+      },
+      "filter_interval": {
+        "name": "Filterintervall in Monaten"
+      },
+      "humidity_max": {
+        "name": "Sensor Feuchte Obergrenze"
+      },
+      "humidity_min": {
+        "name": "Sensor Feuchte Untergrenze"
+      },
+      "led_brightness": {
+        "name": "LED-Helligkeit"
+      },
+      "led_standby": {
+        "name": "LED-Helligkeit im Standby"
+      },
+      "led_timeout": {
+        "name": "Zeit bis zum LED-Standby"
+      },
+      "night_duration": {
+        "name": "Dauer der Nachtruhe"
+      },
+      "twin_delay": {
+        "name": "PP30 Tasterverzögerung"
+      },
+      "twin_duration": {
+        "name": "PP30 Tasterdauer"
+      },
+      "twin_humidity_max": {
+        "name": "PP30 Feuchte Obergrenze"
+      },
+      "twin_humidity_min": {
+        "name": "PP30 Feuchte Untergrenze"
+      },
+      "voc_max": {
+        "name": "VOC-Obergrenze"
+      },
+      "voc_min": {
+        "name": "VOC-Untergrenze"
+      }
+    },
+    "select": {
+      "twin_button": {
+        "name": "PP30 Tasterfunktion",
+        "state": {
+          "exhaust": "Abluftbetrieb",
+          "intensive": "Intensivlüftung"
+        }
+      },
+      "twin_mode": {
+        "name": "PP30 Betriebsmodus",
+        "state": {
+          "automatic": "Automatikbetrieb",
+          "system": "Systembetrieb"
+        }
+      },
+      "twin_sensor": {
+        "name": "PP30 Sensorfunktion",
+        "state": {
+          "exhaust": "Abluftbetrieb",
+          "intensive": "Intensivlüftung"
+        }
+      }
+    },
+    "sensor": {
+      "baud": {
+        "name": "Modbus-Baudrate"
+      },
+      "bus_address": {
+        "name": "Modbus-Adresse"
+      },
+      "bus_errors": {
+        "name": "Busfehler"
+      },
+      "count": {
+        "name": "Konfigurierte TwinUnits"
+      },
+      "direction": {
+        "name": "Luftrichtung PWM 1 (Code)"
+      },
+      "extension": {
+        "name": "Erweiterung (Code)"
+      },
+      "filter_days": {
+        "name": "Filterrestlaufzeit"
+      },
+      "hours": {
+        "name": "Betriebsstunden"
+      },
+      "humidity": {
+        "name": "Luftfeuchtigkeit"
+      },
+      "input_function": {
+        "name": "Funktion 230-V-Eingang (Code)"
+      },
+      "level": {
+        "name": "Aktuelle Lüftungsstufe"
+      },
+      "mode": {
+        "name": "Betriebsart (Code)"
+      },
+      "off_allowed": {
+        "name": "Abschaltung freigegeben (0/1)"
+      },
+      "pp45_setting": {
+        "name": "Konfigurierte PP45"
+      },
+      "pwm_1": {
+        "name": "Tastgrad Lüfter 1"
+      },
+      "pwm_2": {
+        "name": "Tastgrad Lüfter 2"
+      },
+      "radio": {
+        "name": "EnOcean aktiviert (0/1)"
+      },
+      "remaining": {
+        "name": "Zeit bis zum Richtungswechsel"
+      },
+      "sensor_setup": {
+        "name": "Sensorbelegung (Code)"
+      },
+      "status": {
+        "name": "Betriebszustand",
+        "state": {
+          "off": "Aus",
+          "level_1": "Stufe 1",
+          "level_2": "Stufe 2",
+          "level_3": "Stufe 3",
+          "level_4": "Stufe 4",
+          "level_5": "Stufe 5",
+          "intensive": "Intensivlüftung",
+          "disconnected": "Keine Kommunikation",
+          "button": "Taster aktiv",
+          "exhaust": "Abluftbetrieb",
+          "sensor": "Sensorbetrieb",
+          "night": "Nachtruhe"
+        }
+      },
+      "supply_delay": {
+        "name": "Zuluftnachlauf in Minuten"
+      },
+      "target": {
+        "name": "Manuelle Stufenvorgabe"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "timeouts": {
+        "name": "Unbeantwortete Busanfragen"
+      }
+    },
+    "switch": {
+      "boost": {
+        "name": "Stoßlüftung"
+      },
+      "night": {
+        "name": "Nachtruhe"
       }
     }
   }

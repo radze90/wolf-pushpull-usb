@@ -3,6 +3,7 @@
 import asyncio
 import logging
 from datetime import timedelta
+from time import monotonic
 
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import (
@@ -10,8 +11,9 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 
-from .client import Reading, read_state, write_level
+from .client import Reading, read_state, write_control, write_level
 from .const import DOMAIN
+from .controls import SETTINGS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,35 +31,63 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
         self.serial = entry.data["serial"]
         self._usb_lock = asyncio.Lock()
         self._last = 1
+        self._settings_until = 0
 
     async def _async_update_data(self):
         async with self._usb_lock:
+            verify = not self.last_update_success or self.data is None
+            settings = None
+            if not verify and monotonic() < self._settings_until:
+                settings = {
+                    key: self.data.main[key]
+                    for key in SETTINGS
+                    if key in self.data.main
+                }
             try:
                 state = await self.hass.async_add_executor_job(
                     read_state,
                     self.serial,
-                    not self.last_update_success or self.data is None,
+                    verify,
+                    settings,
                 )
             except (OSError, ValueError) as err:
                 raise UpdateFailed(str(err)) from err
+            if settings is None:
+                self._settings_until = monotonic() + 300
             if state.main["level"]:
                 self._last = state.main["level"]
             return state
 
     async def async_change_level(self, target):
+        await self._async_write(write_level, target)
+
+    async def async_control(self, key, value):
+        await self._async_write(write_control, key, value)
+
+    async def _async_write(self, operation, *args):
+        failure = None
         async with self._usb_lock:
             if not self.last_update_success:
                 raise HomeAssistantError(
                     translation_domain=DOMAIN, translation_key="offline"
                 )
+            if operation is write_control:
+                self._settings_until = 0
+            else:
+                args = (*args, self._last)
             try:
-                self._last = await self.hass.async_add_executor_job(
-                    write_level, self.serial, target, self._last
+                result = await self.hass.async_add_executor_job(
+                    operation, self.serial, *args
                 )
+                if operation is write_level:
+                    self._last = result
             except (ValueError, OSError) as err:
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN,
-                    translation_key="write_failed",
-                    translation_placeholders={"reason": str(err)},
-                ) from err
+                failure = err
+        # Auch eine verlorene Quittung kann eine wirksame Änderung bedeuten.
         await self.async_refresh()
+        if failure is not None:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="write_failed",
+                translation_placeholders={"reason": str(failure)},
+            ) from failure

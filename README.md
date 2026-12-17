@@ -3,9 +3,9 @@
 Inoffizielle Home-Assistant-Integration und eigenständige Python-CLI für die
 **WOLF FWL-PushPull RLS-K** mit USB-Kennung `24a8:0000` (PP2x).
 
-**Stand 0.1.0** · Erste Integrationsversion zur Erprobung. Die CLI wurde an
-einer RLS-K verwendet. Die Installation über HACS und der Betrieb der neuen
-Integration in HAOS müssen noch praktisch bestätigt werden.
+**Version 0.2.0** · HACS-Installation, Gerätedarstellung und Stufenwechsel
+wurden mit 0.1.0 an einer RLS-K erprobt. Die neuen USB-Schreibfunktionen
+für Sondermodi und Einstellungen sind noch nicht am Gerät bestätigt.
 
 [Home Assistant](#home-assistant) · [CLI](#schnellstart-cli) ·
 [Bedienung](#bedienung) · [Lüfter und Sensoren](#lüfter-und-sensoren) ·
@@ -63,7 +63,7 @@ Ist nach einem Neustart noch keine aktive Stufe bekannt, wählt sie Stufe 1.
 Beim Einschalten einer laufenden Anlage ohne Prozentvorgabe bleibt die
 aktuelle Stufe erhalten. Die CLI führt ihren eigenen Stufenspeicher.
 
-Ein aktiver Anlagenfehler sperrt Schaltbefehle der Integration. Für Aus muss
+Ein aktiver Anlagenfehler sperrt Stufenwechsel und neue Sondermodi. Für Aus muss
 152 die Abschaltung freigeben. Zusätzlich gelten die weiter unten erklärten
 Prüfungen auf Automatik, Sonderbetrieb und übereinstimmende Stufen.
 Nur manuell angeforderte Stufenwechsel schreiben an 206. Eine unklare
@@ -76,7 +76,8 @@ Quittung führt zum Rücklesen und nie zu einer automatischen Wiederholung.
 | RLS-K Diagnose | Modbus, Zahl der TwinUnits, Busfehler, unbeantwortete Anfragen |
 | Je TwinUnit | Status, Feuchte (135), Temperatur (136), beide Tastgrade, Abluftbetrieb, Gerätefehler, Busverbindung unterbrochen |
 
-Nur die Lüfterentität ist schaltbar. Stoßlüftung und Nachtruhe sind Anzeigen.
+Neben der Lüfterentität gibt es zwei Schalter für die Sondermodi.
+Die früheren Binärsensoren bleiben mit ihren bisherigen IDs erhalten.
 Die PP45 haben keine eigenen Raumregler in HA. Die Gerätebezeichnung
 „PushPull-30 1“ bezeichnet einen konfigurierten Platz. Raum erst nach
 eindeutiger Zuordnung vergeben. Bei aktivem Modbus sind die TwinUnit-Werte
@@ -89,6 +90,110 @@ Die Restzeit ist eine Momentaufnahme. Bei fehlgeschlagener USB-Abfrage
 werden Entitäten nicht verfügbar. Die nächste Runde sucht den HID-Pfad neu
 und prüft vor der Wiederaufnahme die Geräteidentität und das Profil.
 Bei einem Tausch der Steuerung mit anderer Seriennummer neu einrichten.
+
+### Nachtruhe und Stoßlüftung
+
+Nach dem Update über HACS Home Assistant neu starten. Die vorhandene
+Integration kann eingerichtet bleiben. Auf dem Gerät **WOLF PushPull**
+stehen unter **Steuerung** die Schalter und unter **Konfiguration** die
+Zeitvorgaben. Der Name „Nachtruhe“ bezeichnet hier den zeitlich begrenzten
+Einschlafmodus. Er ist kein Zeitplan für die ganze Nacht und kann die
+Lüftung für die eingestellte Zeit anhalten. Für eine durchgehende Lüftung
+auf niedriger Stufe kann eine HA-Zeitautomation den Lüfter auf 20 % setzen.
+
+| Funktion | Schalter | Dauer vor dem Start einstellen |
+|---|---|---|
+| Stoßlüftung | 208 | 153, 5–90 Minuten in 5-Minuten-Schritten |
+| Nachtruhe | 209 | 401, 15–120 Minuten in 5-Minuten-Schritten |
+
+Das Gerät soll die Zeit selbst verwalten. HA sendet beim Start den Wert
+1 und beim Beenden 0 an die jeweilige ID. Diese Zuordnung folgt dem
+Parameterprofil und muss in der Praxis bestätigt werden. HA simuliert
+keinen Timer und erzwingt nach Ablauf keine vorherige Stufe. Die Rückkehr
+zur vorherigen Stufe und das vorzeitige Beenden bitte am Gerät prüfen.
+Die Einheit der Restzeiten 253 und 260 ist noch ungeklärt.
+
+Beim Start müssen Soll- und Iststufe übereinstimmen und der manuelle
+Betrieb aktiv sein. 152 muss für die Nachtruhe das Abschalten erlauben.
+Solange ein Sondermodus läuft, sind weitere Starts, Stufenwechsel und
+Konfigurationsänderungen gesperrt. Zum Wechsel den aktiven Modus zuerst
+beenden. Der Abbruch eines aktiven Modus bleibt auch bei Störung möglich.
+
+### Einstellmöglichkeiten der RLS-K
+
+Die 30 Werte aus der WOLF-Inbetriebnahmesoftware (IBS) sind nach Funktion
+aufgeteilt. **19 Werte** haben ein Eingabefeld oder eine Auswahlliste.
+Jede Änderung ist eine direkte Gerätevorgabe. Vor dem Ändern den bisherigen
+Wert notieren. Es gibt keine automatische Sicherung über die HA-Oberfläche.
+Die Einstellungen sind für gelegentliche Änderungen gedacht. Die dauerhafte
+Speicherung nach einem Neustart der RLS-K ist noch nicht geprüft.
+
+| ID | Einstellung | Zulässige Werte |
+|---|---|---|
+| 104 | PP30-Betriebsmodus | Automatikbetrieb oder Systembetrieb |
+| 105, 106 | PP30-Sensor- bzw. Tasterfunktion | Abluftbetrieb oder Intensivlüftung |
+| 121 | PP30-Tasterverzögerung | 0–360 Sekunden, Schritt 30 |
+| 129:0, 129:1 | PP30-Feuchtegrenzen | 35–45 % und 50–85 % |
+| 133 | PP30-Tasterdauer | 0–90 Minuten, Schritt 5 |
+| 153 | Dauer der Stoßlüftung | 5–90 Minuten, Schritt 5 |
+| 350 | Filterintervall | 1–12 Monate, kein Filterreset |
+| 401 | Dauer der Nachtruhe | 15–120 Minuten, Schritt 5 |
+| 450, 451 | LED-Helligkeit im Betrieb und Standby | 2–5 bzw. 0–2 |
+| 452 | Zeit bis zum LED-Standby | 1–6 Minuten |
+| 901:0, 901:1 | Feuchtegrenzen der RLS-K | 35–50 % und 55–85 % |
+| 902:0, 902:1 | CO₂-Grenzen | 500–900 und 1000–1500 ppm, Schritt 10 |
+| 903:0, 903:1 | VOC-Grenzen | 500–900 und 1000–1500 ppm, Schritt 10 |
+
+Alle PP30-Vorgaben sind gemeinsam an der RLS-K hinterlegt. Sie sind nur
+bei konfigurierter TwinUnit und ausgeschaltetem Modbus verfügbar.
+Tastereinstellungen benötigen für eine Wirkung den entsprechenden Eingang.
+Die sechs allgemeinen Sensorgrenzen bleiben bei 905 = 0 nicht verfügbar.
+Eine konfigurierte Sensorbelegung garantiert keinen bestimmten Sensortyp.
+Untere und obere Grenzwerte werden vor dem Schreiben gegeneinander geprüft.
+
+**Elf Werte sind in HA nur lesbar.** Modbus (600) und Anzahl der TwinUnits
+(1202) erscheinen wie bisher. Die übrigen neun lassen sich bei Bedarf
+unter Geräte & Dienste → Entitäten als deaktivierte Diagnosesensoren
+einblenden und aktivieren.
+
+| IDs | Funktion und Grund für die Beschränkung |
+|---|---|
+| 140, 1201, 1202 | PP45-Belegung, Erweiterungsrolle und TwinUnits hängen vom tatsächlichen Anlagenaufbau ab. |
+| 152 | Die bestehende Freigabe für Stufe 0 wird respektiert. |
+| 400, 403 | Der 230-V-Eingang kann eine Sicherheitsfunktion haben. Auch der Nachlauf hängt von der angeschlossenen Technik ab. |
+| 600, 601, 602 | Modbus, Adresse und Baudrate können die Kommunikation beeinflussen. |
+| 905, 1200 | Sensorbelegung und Funkfreigabe erfordern passende Hardware. |
+
+**Erweiterte Parameter außerhalb der 30 IBS-Werte** bleiben im CLI-Abbild
+enthalten. Für 206 existiert die gemeinsame Stufensteuerung. Für die
+folgenden Bereiche fehlen verifizierte Schreibabläufe oder Grenzwerte.
+
+| IDs | Bereich |
+|---|---|
+| 100, 103, 117, 122, 141 | Richtungswechsel, PP30-Nachlauf und Systemzuordnung |
+| 109–116, 160–191, 410–441 | 360 Kennlinienwerte einschließlich Disbalance |
+| 156, 278, 280, 402 | Nullpunkt, Steigung, Eingangsinvertierung und Verzögerung |
+| 204, 205, 290 | Sensorautomatik, Betriebsart und Richtungsumkehr |
+| 820, 821, 900, 904 | Interner Bus und Sensorzuordnung |
+| 1507–1511, 1528, 1536 | Funk- und Master-IDs |
+
+Filterreset (203), Fehlerreset (313), Zählerrücksetzung (505), Anlernen,
+Prüfbetrieb und Firmwarebefehle sind keine normalen Einstellungen.
+Sie werden nicht über HA ausgelöst. Die vollständige Liste der IDs steht
+im [Parameterverzeichnis](PARAMETER.md).
+
+### Erstprüfung nach dem Update
+
+1. Bisherige Stufe und beide Zeitvorgaben prüfen. Das Update selbst soll
+   keine Einstellung verändern.
+2. Unter Aufsicht zunächst **einen** Modus einschalten, Binärsensor und
+   tatsächliche Lüftung prüfen. Anschließend wieder ausschalten und prüfen,
+   ob die Ausgangsstufe zurückkehrt. Für den zweiten Modus wiederholen.
+3. Bei unklarer Rückmeldung den Zustand am Bedienfeld prüfen. Keine
+   Schreibbefehle auf Verdacht wiederholen. Vor zeitgesteuerten Automationen
+   auch einmal den natürlichen Ablauf der gewünschten Funktion beobachten.
+4. Eine LED-Helligkeit um einen Schritt ändern, Rückmeldung und Anzeige
+   kontrollieren und den Ausgangswert wieder einstellen.
 
 ### Kurzer Funktionstest
 
@@ -378,7 +483,11 @@ HACS übernimmt den Ordner [custom_components/wolf_pushpull](custom_components/w
 `config_flow.py` führt durch die Einrichtung. `client.py` kapselt blockierende
 USB-Zugriffe. `coordinator.py` führt sie in einem Hintergrundthread aus
 und serialisiert Lesen und Schalten. `entity.py`, `fan.py`, `sensor.py` und
-`binary_sensor.py` bilden die Daten in HA ab. Oberflächentexte liegen unter
+`binary_sensor.py` bilden die Daten in HA ab. `controls.py` ordnet die zulässigen Parameter zu und überprüft einmalige
+Schreibvorgänge durch Rücklesen. `switch.py` steuert die Modi, `number.py`
+und `select.py` die Geräteeinstellungen. Die Integration liest die
+Konfiguration beim Start, nach Änderungen und etwa alle fünf Minuten.
+Oberflächentexte liegen unter
 `translations/`. Die englische Vorlage steht in `strings.json`.
 
 Die gemeinsam eingesetzten Module in `wolf_pushpull/` sind die Quelle.
@@ -414,5 +523,5 @@ gehören nicht in die Versionsverwaltung.
 5. `change_level` steuert die gemeinsame Stufe. `apply_config` behandelt
    Konfigurationsänderungen separat. `snapshot_diff` arbeitet nur mit Dateien.
 
-Einzelsteuerung pro Raum, Auslösen von Sondermodi und Filterreset sind
+Einzelsteuerung pro Raum und Filterreset sind
 offen. Konfigurationssicherungen und Wiederherstellung bleiben CLI-Funktionen.

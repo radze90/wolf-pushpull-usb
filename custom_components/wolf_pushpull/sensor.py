@@ -13,6 +13,8 @@ from homeassistant.const import (
     UnitOfTime,
 )
 
+from .api.groups import PP45_COUNTS
+from .controls import READ_ONLY
 from .entity import WolfEntity, add_measurements
 
 DIAGNOSTIC = EntityCategory.DIAGNOSTIC
@@ -66,6 +68,14 @@ MAIN = (
     SensorEntityDescription(key="timeouts", entity_category=DIAGNOSTIC),
     SensorEntityDescription(key="count", entity_category=DIAGNOSTIC),
 )
+MAIN += tuple(
+    SensorEntityDescription(
+        key=key,
+        entity_category=DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    )
+    for key in READ_ONLY
+)
 TWIN = (
     SensorEntityDescription(
         key="humidity",
@@ -111,6 +121,10 @@ class WolfSensor(WolfEntity, SensorEntity):
     @property
     def native_value(self):
         value = self.reading.get(self.key)
+        if self.key == "baud":
+            return {0: 9600, 1: 19200}.get(value)
+        if self.key == "pp45_setting":
+            return PP45_COUNTS[value] if value is not None else None
         if self.key == "status" and value is not None:
             return STATES[value] if value < len(STATES) else None
         return value

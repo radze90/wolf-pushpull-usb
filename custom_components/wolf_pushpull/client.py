@@ -11,6 +11,7 @@ from .api.profile import CODES, PROFILE
 from .api.protocol import exchange, metadata
 from .api.usb import open_linux
 from .api.values import scalar
+from .controls import read_settings, write_once
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -87,7 +88,7 @@ class Reader:
         return result
 
 
-def read_state(serial=None, verify=False):
+def read_state(serial=None, verify=False, settings=None):
     """Erfasse einen konsistent typisierten Satz zeitversetzter Messungen."""
     with connection(serial) as (dev, actual):
         reader = Reader(dev)
@@ -117,6 +118,10 @@ def read_state(serial=None, verify=False):
             "timeouts": get(801),
             "count": count,
         }
+        if serial is not None:
+            main.update(
+                read_settings(reader) if settings is None else settings
+            )
         twins = tuple(
             {} if main["modbus"] else reader.twin(index)
             for index in range(count)
@@ -140,3 +145,8 @@ def write_level(serial, target, last):
 
         confirmed = set_level(dev, select, _LOGGER.debug)
         return confirmed or last
+
+
+def write_control(serial, key, value):
+    with connection(serial) as (dev, _):
+        write_once(Reader(dev), key, value)

@@ -72,3 +72,17 @@ def add_measurements(entry, add_entities, entity_type, main, twin):
 
     sync_slots()
     entry.async_on_unload(coordinator.async_add_listener(sync_slots))
+
+
+class WolfSetting(WolfEntity):
+    """Konfigurationswerte gelten für die gesamte RLS-K."""
+
+    @property
+    def available(self):
+        if not super().available:
+            return False
+        if self.key.startswith("twin_"):
+            return bool(self.reading["count"]) and not self.reading["modbus"]
+        if self.key.startswith(("humidity_", "co2_", "voc_")):
+            return bool(self.reading.get("sensor_setup"))
+        return True

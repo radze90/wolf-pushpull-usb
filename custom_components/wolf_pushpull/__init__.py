@@ -4,7 +4,14 @@ from homeassistant.const import Platform
 
 from .coordinator import WolfCoordinator
 
-PLATFORMS = (Platform.BINARY_SENSOR, Platform.FAN, Platform.SENSOR)
+PLATFORMS = (
+    Platform.BINARY_SENSOR,
+    Platform.FAN,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+)
 
 
 async def async_setup_entry(hass, entry):
