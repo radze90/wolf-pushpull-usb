@@ -1,10 +1,11 @@
-"""Geräte und Entitäten anhand der Seriennummer und des PP30-Platzes."""
+"""Geräte und Entitäten für Steuerung, Lüfterkanäle und Busplätze."""
 
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, NAME
+from .measurements import EXTENSION_FIELDS, PP45
 
 
 class WolfEntity(CoordinatorEntity):
@@ -16,33 +17,43 @@ class WolfEntity(CoordinatorEntity):
         self.key = key
         self._attr_translation_key = key
         serial = coordinator.serial
-        identifier = serial if slot is None else f"{serial}_pp30_{slot + 1}"
+        identifier = serial
+        model = "FWL-PushPull RLS-K"
+        name = NAME
+        self.extension = key in EXTENSION_FIELDS
+        if slot is not None:
+            number = slot + 1
+            if self.extension:
+                identifier = f"{serial}_extension_{number}"
+                model = "FWL-PushPull RLS-LT / RLS"
+            else:
+                identifier = f"{serial}_pp30_{number}"
+                model = "FWL-PushPull-30"
+            name = f"{model} {number}"
+        # Die verschobenen PP45-Sensoren behalten ihre bisherigen IDs.
         self._attr_unique_id = f"{identifier}_{key}"
-        if slot is None:
-            self._attr_device_info = DeviceInfo(
-                identifiers={(DOMAIN, serial)},
-                manufacturer="WOLF",
-                model="FWL-PushPull RLS-K",
-                name=NAME,
-                serial_number=serial,
-            )
+        if key in PP45 or key == "pp45_setting" or key.startswith("interval_"):
+            identifier = f"{serial}_pp45"
+            model = "FWL-PushPull-45"
+            name = f"{model} PWM 1 / 2"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, identifier)},
+            manufacturer="WOLF",
+            model=model,
+            name=name,
+        )
+        if identifier == serial:
+            self._attr_device_info["serial_number"] = serial
         else:
-            self._attr_device_info = DeviceInfo(
-                identifiers={(DOMAIN, identifier)},
-                manufacturer="WOLF",
-                model="FWL-PushPull-30",
-                name=f"PushPull-30 {slot + 1}",
-                via_device=(DOMAIN, serial),
-            )
+            self._attr_device_info["via_device"] = (DOMAIN, serial)
 
     @property
     def reading(self):
         state = self.coordinator.data
         if self.slot is None:
             return state.main
-        if self.slot >= len(state.twins):
-            return {}
-        return state.twins[self.slot]
+        slots = state.extensions if self.extension else state.twins
+        return slots[self.slot] if self.slot < len(slots) else {}
 
     @property
     def available(self):
@@ -50,25 +61,28 @@ class WolfEntity(CoordinatorEntity):
 
 
 @callback
-def add_measurements(entry, add_entities, entity_type, main, twin):
-    """Ergänze weitere konfigurierte TwinUnits auch im laufenden Betrieb."""
+def add_measurements(entry, add_entities, entity_type, main, twin, extension):
+    """Ergänze neu konfigurierte Busplätze bei der nächsten Abfrage."""
     coordinator = entry.runtime_data
-    added = 0
+    added = {"twins": 0, "extensions": 0}
     add_entities([entity_type(coordinator, desc) for desc in main])
 
     @callback
     def sync_slots():
-        nonlocal added
-        count = len(coordinator.data.twins)
-        if count <= added:
-            return
-        entities = [
-            entity_type(coordinator, desc, slot)
-            for slot in range(added, count)
-            for desc in twin
-        ]
-        added = count
-        add_entities(entities)
+        for group, descriptions in (
+            ("twins", twin),
+            ("extensions", extension),
+        ):
+            count = len(getattr(coordinator.data, group))
+            if count <= added[group]:
+                continue
+            entities = [
+                entity_type(coordinator, desc, slot)
+                for slot in range(added[group], count)
+                for desc in descriptions
+            ]
+            added[group] = count
+            add_entities(entities)
 
     sync_slots()
     entry.async_on_unload(coordinator.async_add_listener(sync_slots))

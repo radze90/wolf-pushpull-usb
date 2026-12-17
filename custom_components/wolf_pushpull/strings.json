@@ -30,8 +30,17 @@
   },
   "entity": {
     "binary_sensor": {
+      "automatic_0": {
+        "name": "Sensor control mode 0"
+      },
+      "automatic_1": {
+        "name": "Sensor control mode 1"
+      },
       "boost": {
         "name": "Boost active"
+      },
+      "digital_input": {
+        "name": "Digital input active"
       },
       "error": {
         "name": "Device fault"
@@ -39,20 +48,44 @@
       "exhaust": {
         "name": "Exhaust mode"
       },
+      "extension_off": {
+        "name": "Off level active"
+      },
+      "external_input": {
+        "name": "230 V input active"
+      },
       "fault": {
         "name": "System fault"
       },
       "filter_due": {
         "name": "Filter replacement due"
       },
+      "imbalance": {
+        "name": "Imbalance active"
+      },
       "lost": {
         "name": "Bus connection lost"
+      },
+      "master_off": {
+        "name": "Controller off level"
       },
       "modbus": {
         "name": "Modbus enabled"
       },
       "night": {
         "name": "Night mode active"
+      },
+      "off_active": {
+        "name": "Off level active"
+      },
+      "reverse": {
+        "name": "Cross ventilation reversed"
+      },
+      "thermal_warning": {
+        "name": "Temperature warning"
+      },
+      "twin_shutdown": {
+        "name": "PP30 emergency shutdown"
       }
     },
     "fan": {
@@ -134,23 +167,68 @@
       }
     },
     "sensor": {
+      "active_address": {
+        "name": "Active bus address"
+      },
+      "active_parameter": {
+        "name": "Active bus parameter"
+      },
+      "actual_1": {
+        "name": "Actual duty cycle PWM 1"
+      },
+      "actual_2": {
+        "name": "Actual duty cycle PWM 2"
+      },
       "baud": {
         "name": "Modbus baud rate"
+      },
+      "boost_timer": {
+        "name": "Boost timer (raw)"
       },
       "bus_address": {
         "name": "Modbus address"
       },
+      "bus_address_internal": {
+        "name": "Internal bus address"
+      },
       "bus_errors": {
         "name": "Bus errors"
+      },
+      "bus_master": {
+        "name": "Bus master mode (code)"
+      },
+      "corrected_humidity": {
+        "name": "Humidity (corrected)"
       },
       "count": {
         "name": "Configured TwinUnits"
       },
+      "delay_left": {
+        "name": "Start delay remaining"
+      },
       "direction": {
         "name": "PWM 1 direction (code)"
       },
+      "error_id": {
+        "name": "Error ID"
+      },
       "extension": {
         "name": "Extension (code)"
+      },
+      "extension_error": {
+        "name": "Error ID"
+      },
+      "extension_sub_error": {
+        "name": "Error sub-ID"
+      },
+      "fault_code": {
+        "name": "Error code"
+      },
+      "fault_id": {
+        "name": "Current error ID"
+      },
+      "fault_sub_id": {
+        "name": "Current error sub-ID"
       },
       "filter_days": {
         "name": "Filter life remaining"
@@ -158,20 +236,98 @@
       "hours": {
         "name": "Operating hours"
       },
+      "hours_0": {
+        "name": "Operating hours (index 0)"
+      },
+      "hours_1": {
+        "name": "Operating hours (index 1)"
+      },
+      "hours_2": {
+        "name": "Operating hours (index 2)"
+      },
+      "hours_3": {
+        "name": "Operating hours (index 3)"
+      },
+      "hours_4": {
+        "name": "Operating hours (index 4)"
+      },
+      "hours_5": {
+        "name": "Operating hours (index 5)"
+      },
       "humidity": {
         "name": "Humidity"
+      },
+      "imbalance_delay": {
+        "name": "Imbalance delay (raw)"
+      },
+      "imbalance_run_on": {
+        "name": "Imbalance run-on (raw)"
       },
       "input_function": {
         "name": "230 V input function (code)"
       },
+      "internal_enabled": {
+        "name": "Internal sensor (code)"
+      },
+      "interval_1": {
+        "name": "Change interval 1"
+      },
+      "interval_2": {
+        "name": "Change interval 2"
+      },
+      "interval_3": {
+        "name": "Change interval 3"
+      },
+      "interval_4": {
+        "name": "Change interval 4"
+      },
+      "interval_5": {
+        "name": "Change interval 5"
+      },
+      "last_address": {
+        "name": "Last bus error address"
+      },
+      "last_parameter": {
+        "name": "Last bus error parameter"
+      },
       "level": {
         "name": "Current level"
+      },
+      "level_raw": {
+        "name": "Actual level (raw)"
+      },
+      "manual_timer": {
+        "name": "Sensor override timer (raw)"
+      },
+      "master_state": {
+        "name": "Bus master state (code)"
+      },
+      "maximum_left": {
+        "name": "Maximum level time remaining"
+      },
+      "mismatches": {
+        "name": "Bus parameter mismatches"
       },
       "mode": {
         "name": "Operating mode (code)"
       },
+      "mode_target": {
+        "name": "Requested mode (code)"
+      },
+      "night_timer": {
+        "name": "Night timer (raw)"
+      },
+      "ntc": {
+        "name": "Controller NTC temperature"
+      },
       "off_allowed": {
         "name": "Off permitted (0/1)"
+      },
+      "off_timer": {
+        "name": "Off timer (raw)"
+      },
+      "panel_level": {
+        "name": "Panel level"
       },
       "pp45_setting": {
         "name": "Configured PP45 fans"
@@ -185,11 +341,29 @@
       "radio": {
         "name": "EnOcean enabled (0/1)"
       },
+      "raw_humidity": {
+        "name": "Humidity (raw)"
+      },
+      "raw_temperature": {
+        "name": "Temperature (raw)"
+      },
       "remaining": {
         "name": "Time until direction change"
       },
+      "run_on": {
+        "name": "PP30 dehumidification run-on"
+      },
+      "run_on_left": {
+        "name": "Dehumidification run-on remaining"
+      },
+      "sensor_count": {
+        "name": "Sensor count"
+      },
       "sensor_setup": {
         "name": "Sensor assignment (code)"
+      },
+      "severity": {
+        "name": "Error severity (code)"
       },
       "status": {
         "name": "Operating state",
@@ -208,17 +382,44 @@
           "night": "Night mode"
         }
       },
+      "sub_error": {
+        "name": "Error sub-ID"
+      },
       "supply_delay": {
         "name": "Supply air overrun in minutes"
       },
       "target": {
         "name": "Manual target level"
       },
+      "target_1": {
+        "name": "Target duty cycle PWM 1"
+      },
+      "target_2": {
+        "name": "Target duty cycle PWM 2"
+      },
       "temperature": {
         "name": "Temperature"
       },
       "timeouts": {
         "name": "Unanswered bus requests"
+      },
+      "twin_interval_1": {
+        "name": "PP30 change interval 1"
+      },
+      "twin_interval_2": {
+        "name": "PP30 change interval 2"
+      },
+      "twin_interval_3": {
+        "name": "PP30 change interval 3"
+      },
+      "twin_interval_4": {
+        "name": "PP30 change interval 4"
+      },
+      "twin_interval_5": {
+        "name": "PP30 change interval 5"
+      },
+      "twin_system": {
+        "name": "PP30 system (code)"
       }
     },
     "switch": {

@@ -27,8 +27,33 @@ TWIN = (
 )
 
 
+def diagnostic(key, problem=False):
+    return BinarySensorEntityDescription(
+        key=key,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        device_class=PROBLEM if problem else None,
+    )
+
+
+MAIN += (
+    diagnostic("twin_shutdown", True),
+    diagnostic("automatic_0"),
+    diagnostic("automatic_1"),
+    diagnostic("external_input"),
+    diagnostic("imbalance"),
+    diagnostic("off_active"),
+    diagnostic("master_off"),
+    diagnostic("reverse"),
+    diagnostic("thermal_warning", True),
+)
+TWIN += (diagnostic("digital_input"),)
+EXTENSION = (diagnostic("extension_off"),)
+
+
 async def async_setup_entry(hass, entry, async_add_entities):
-    add_measurements(entry, async_add_entities, WolfBinarySensor, MAIN, TWIN)
+    add_measurements(
+        entry, async_add_entities, WolfBinarySensor, MAIN, TWIN, EXTENSION
+    )
 
 
 class WolfBinarySensor(WolfEntity, BinarySensorEntity):

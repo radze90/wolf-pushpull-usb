@@ -30,8 +30,17 @@
   },
   "entity": {
     "binary_sensor": {
+      "automatic_0": {
+        "name": "Sensorautomatik Betriebsart 0"
+      },
+      "automatic_1": {
+        "name": "Sensorautomatik Betriebsart 1"
+      },
       "boost": {
         "name": "Stoßlüftung aktiv"
+      },
+      "digital_input": {
+        "name": "Digitaleingang aktiv"
       },
       "error": {
         "name": "Gerätefehler"
@@ -39,20 +48,44 @@
       "exhaust": {
         "name": "Abluftbetrieb"
       },
+      "extension_off": {
+        "name": "Stufe Aus aktiv"
+      },
+      "external_input": {
+        "name": "230-V-Eingang aktiv"
+      },
       "fault": {
         "name": "Anlagenstörung"
       },
       "filter_due": {
         "name": "Filterwechsel fällig"
       },
+      "imbalance": {
+        "name": "Disbalance aktiv"
+      },
       "lost": {
         "name": "Busverbindung unterbrochen"
+      },
+      "master_off": {
+        "name": "Stufe Aus an der Zentrale"
       },
       "modbus": {
         "name": "Modbus aktiviert"
       },
       "night": {
         "name": "Nachtruhe aktiv"
+      },
+      "off_active": {
+        "name": "Stufe Aus aktiv"
+      },
+      "reverse": {
+        "name": "Querlüftung umgekehrt"
+      },
+      "thermal_warning": {
+        "name": "Temperaturwarnung"
+      },
+      "twin_shutdown": {
+        "name": "PP30-Notabschaltung"
       }
     },
     "fan": {
@@ -134,23 +167,68 @@
       }
     },
     "sensor": {
+      "active_address": {
+        "name": "Aktuelle Busadresse"
+      },
+      "active_parameter": {
+        "name": "Aktueller Busparameter"
+      },
+      "actual_1": {
+        "name": "Isttastgrad PWM 1"
+      },
+      "actual_2": {
+        "name": "Isttastgrad PWM 2"
+      },
       "baud": {
         "name": "Modbus-Baudrate"
+      },
+      "boost_timer": {
+        "name": "Restzeit Stoßlüftung (Rohwert)"
       },
       "bus_address": {
         "name": "Modbus-Adresse"
       },
+      "bus_address_internal": {
+        "name": "Interne Busadresse"
+      },
       "bus_errors": {
         "name": "Busfehler"
+      },
+      "bus_master": {
+        "name": "Busmaster-Modus (Code)"
+      },
+      "corrected_humidity": {
+        "name": "Luftfeuchte (korrigiert)"
       },
       "count": {
         "name": "Konfigurierte TwinUnits"
       },
+      "delay_left": {
+        "name": "Restzeit Einschaltverzögerung"
+      },
       "direction": {
         "name": "Luftrichtung PWM 1 (Code)"
       },
+      "error_id": {
+        "name": "Fehler-ID"
+      },
       "extension": {
         "name": "Erweiterung (Code)"
+      },
+      "extension_error": {
+        "name": "Fehler-ID"
+      },
+      "extension_sub_error": {
+        "name": "Fehler-Unter-ID"
+      },
+      "fault_code": {
+        "name": "Fehlercode"
+      },
+      "fault_id": {
+        "name": "Aktuelle Fehler-ID"
+      },
+      "fault_sub_id": {
+        "name": "Aktuelle Fehler-Unter-ID"
       },
       "filter_days": {
         "name": "Filterrestlaufzeit"
@@ -158,20 +236,98 @@
       "hours": {
         "name": "Betriebsstunden"
       },
+      "hours_0": {
+        "name": "Betriebsstunden (Index 0)"
+      },
+      "hours_1": {
+        "name": "Betriebsstunden (Index 1)"
+      },
+      "hours_2": {
+        "name": "Betriebsstunden (Index 2)"
+      },
+      "hours_3": {
+        "name": "Betriebsstunden (Index 3)"
+      },
+      "hours_4": {
+        "name": "Betriebsstunden (Index 4)"
+      },
+      "hours_5": {
+        "name": "Betriebsstunden (Index 5)"
+      },
       "humidity": {
         "name": "Luftfeuchtigkeit"
+      },
+      "imbalance_delay": {
+        "name": "Disbalance-Verzögerung (Rohwert)"
+      },
+      "imbalance_run_on": {
+        "name": "Disbalance-Nachlauf (Rohwert)"
       },
       "input_function": {
         "name": "Funktion 230-V-Eingang (Code)"
       },
+      "internal_enabled": {
+        "name": "Interner Sensor (Code)"
+      },
+      "interval_1": {
+        "name": "Wechselintervall 1"
+      },
+      "interval_2": {
+        "name": "Wechselintervall 2"
+      },
+      "interval_3": {
+        "name": "Wechselintervall 3"
+      },
+      "interval_4": {
+        "name": "Wechselintervall 4"
+      },
+      "interval_5": {
+        "name": "Wechselintervall 5"
+      },
+      "last_address": {
+        "name": "Letzter Busfehler (Adresse)"
+      },
+      "last_parameter": {
+        "name": "Letzter Busfehler (Parameter)"
+      },
       "level": {
         "name": "Aktuelle Lüftungsstufe"
+      },
+      "level_raw": {
+        "name": "Iststufe (Rohwert)"
+      },
+      "manual_timer": {
+        "name": "Sensorbetrieb manuell aus (Restzeit roh)"
+      },
+      "master_state": {
+        "name": "Busmaster (Statuscode)"
+      },
+      "maximum_left": {
+        "name": "Restzeit Maximalstufe"
+      },
+      "mismatches": {
+        "name": "Busparameter-Abweichungen"
       },
       "mode": {
         "name": "Betriebsart (Code)"
       },
+      "mode_target": {
+        "name": "Betriebsartvorgabe (Code)"
+      },
+      "night_timer": {
+        "name": "Restzeit Nachtruhe (Rohwert)"
+      },
+      "ntc": {
+        "name": "NTC-Temperatur der Steuerung"
+      },
       "off_allowed": {
         "name": "Abschaltung freigegeben (0/1)"
+      },
+      "off_timer": {
+        "name": "Restzeit Stufe Aus (Rohwert)"
+      },
+      "panel_level": {
+        "name": "Lüftungsstufe am Bedienfeld"
       },
       "pp45_setting": {
         "name": "Konfigurierte PP45"
@@ -185,11 +341,29 @@
       "radio": {
         "name": "EnOcean aktiviert (0/1)"
       },
+      "raw_humidity": {
+        "name": "Luftfeuchte (Rohwert)"
+      },
+      "raw_temperature": {
+        "name": "Temperatur (Rohwert)"
+      },
       "remaining": {
         "name": "Zeit bis zum Richtungswechsel"
       },
+      "run_on": {
+        "name": "PP30-Entfeuchtungsnachlauf"
+      },
+      "run_on_left": {
+        "name": "Restzeit Entfeuchtungsnachlauf"
+      },
+      "sensor_count": {
+        "name": "Anzahl Sensoren"
+      },
       "sensor_setup": {
         "name": "Sensorbelegung (Code)"
+      },
+      "severity": {
+        "name": "Fehlerschwere (Code)"
       },
       "status": {
         "name": "Betriebszustand",
@@ -208,17 +382,44 @@
           "night": "Nachtruhe"
         }
       },
+      "sub_error": {
+        "name": "Fehler-Unter-ID"
+      },
       "supply_delay": {
         "name": "Zuluftnachlauf in Minuten"
       },
       "target": {
         "name": "Manuelle Stufenvorgabe"
       },
+      "target_1": {
+        "name": "Solltastgrad PWM 1"
+      },
+      "target_2": {
+        "name": "Solltastgrad PWM 2"
+      },
       "temperature": {
         "name": "Temperatur"
       },
       "timeouts": {
         "name": "Unbeantwortete Busanfragen"
+      },
+      "twin_interval_1": {
+        "name": "PP30-Wechselintervall 1"
+      },
+      "twin_interval_2": {
+        "name": "PP30-Wechselintervall 2"
+      },
+      "twin_interval_3": {
+        "name": "PP30-Wechselintervall 3"
+      },
+      "twin_interval_4": {
+        "name": "PP30-Wechselintervall 4"
+      },
+      "twin_interval_5": {
+        "name": "PP30-Wechselintervall 5"
+      },
+      "twin_system": {
+        "name": "PP30-System (Code)"
       }
     },
     "switch": {

@@ -2,7 +2,8 @@
 
 import asyncio
 import logging
-from datetime import timedelta
+from collections import deque
+from datetime import datetime, timedelta, timezone
 from time import monotonic
 
 from homeassistant.exceptions import HomeAssistantError
@@ -14,8 +15,32 @@ from homeassistant.helpers.update_coordinator import (
 from .client import Reading, read_state, write_control, write_level
 from .const import DOMAIN
 from .controls import MODES, SETTINGS
+from .measurements import SLOW
 
 _LOGGER = logging.getLogger(__name__)
+
+
+HISTORY_KEYS = (
+    "mode",
+    "panel_level",
+    "direction",
+    "automatic_0",
+    "automatic_1",
+    "mode_target",
+    "target",
+    "level_raw",
+    "boost",
+    "night",
+    "remaining",
+    "off_timer",
+    "boost_timer",
+    "filter_days",
+    "filter_due",
+    "night_timer",
+    "fault",
+    "bus_errors",
+    "timeouts",
+)
 
 
 class WolfCoordinator(DataUpdateCoordinator[Reading]):
@@ -30,6 +55,7 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
         )
         self.serial = entry.data["serial"]
         self._usb_lock = asyncio.Lock()
+        self.history = deque(maxlen=12)
         self._last = 1
         self._settings_until = 0
 
@@ -40,9 +66,13 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
             if not verify and monotonic() < self._settings_until:
                 settings = {
                     key: self.data.main[key]
-                    for key in SETTINGS
+                    for key in (*SETTINGS, *SLOW)
                     if key in self.data.main
                 }
+            started = monotonic()
+            _LOGGER.debug(
+                "PP2x poll verify=%s settings=%s", verify, settings is None
+            )
             try:
                 state = await self.hass.async_add_executor_job(
                     read_state,
@@ -51,9 +81,21 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
                     settings,
                 )
             except (OSError, ValueError) as err:
+                _LOGGER.debug(
+                    "PP2x poll failed after %.3f s (%s, errno=%s)",
+                    monotonic() - started,
+                    type(err).__name__,
+                    getattr(err, "errno", None),
+                )
                 raise UpdateFailed(str(err)) from err
+            elapsed = round(monotonic() - started, 3)
+            _LOGGER.debug(
+                "PP2x poll completed in %.3f s, failures=%s",
+                elapsed,
+                list(state.failures),
+            )
             if settings is None:
-                complete = SETTINGS.keys() <= state.main.keys()
+                complete = (SETTINGS.keys() | SLOW.keys()) <= state.main.keys()
                 self._settings_until = monotonic() + (300 if complete else 30)
             previous = self.data.failures if self.data else {}
             if state.failures and state.failures != previous:
@@ -66,6 +108,17 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
                 and state.main.get("boost") == 0
             ):
                 self._last = state.main["level"]
+            sample = {
+                k: state.main[k] for k in HISTORY_KEYS if k in state.main
+            }
+            self.history.append(
+                {
+                    "utc": datetime.now(timezone.utc).isoformat(),
+                    "duration_s": elapsed,
+                    "failed": list(state.failures),
+                    **sample,
+                }
+            )
             return state
 
     async def async_change_level(self, target):
@@ -81,6 +134,7 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
                 raise HomeAssistantError(
                     translation_domain=DOMAIN, translation_key="offline"
                 )
+            _LOGGER.debug("PP2x request %s %s", operation.__name__, args)
             if operation is write_control:
                 if args[0] not in MODES:
                     self._settings_until = 0
@@ -93,7 +147,10 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
                 if operation is write_level:
                     self._last = result
             except (ValueError, OSError) as err:
+                _LOGGER.debug("PP2x request failed: %s", err)
                 failure = err
+            else:
+                _LOGGER.debug("PP2x request confirmed: %s", operation.__name__)
         # Auch eine verlorene Quittung kann eine wirksame Änderung bedeuten.
         await self.async_refresh()
         if failure is not None:

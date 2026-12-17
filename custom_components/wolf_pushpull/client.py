@@ -12,6 +12,13 @@ from .api.protocol import exchange, metadata
 from .api.usb import open_linux
 from .api.values import scalar
 from .controls import read_settings, write_once
+from .measurements import (
+    CONTROLLER,
+    EXTENSION_FIELDS,
+    PP45,
+    SLOW,
+    TWIN_FIELDS,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -22,6 +29,7 @@ class Reading:
     main: dict
     twins: tuple[dict, ...]
     failures: dict[str, str]
+    extensions: tuple[dict, ...]
 
 
 @contextmanager
@@ -56,7 +64,29 @@ class Reader:
         return exchange(self.dev, pid, self.next_id(), sub_id=sub)
 
     def number(self, pid, sub=0):
-        return scalar(pid, self.get(pid, sub))
+        started = time.monotonic()
+        try:
+            value = scalar(pid, self.get(pid, sub))
+        except (OSError, ValueError) as err:
+            _LOGGER.debug(
+                "PP2x read %d:%d failed after %.3f s (%s, errno=%s)",
+                pid,
+                sub,
+                time.monotonic() - started,
+                type(err).__name__,
+                getattr(err, "errno", None),
+            )
+            raise
+        if _LOGGER.isEnabledFor(logging.DEBUG):
+            _LOGGER.debug(
+                "PP2x read %d:%d %s = %s (%.3f s)",
+                pid,
+                sub,
+                PROFILE[pid][0],
+                "[redacted]" if pid in (107, 108, 134, 135, 136) else value,
+                time.monotonic() - started,
+            )
+        return value
 
     def optional(self, pid, sub=0, allowed=None):
         """Isoliere Lesefehler. Schreibprüfungen verwenden weiter number()."""
@@ -94,22 +124,29 @@ class Reader:
         result = {"status": status, "lost": status == 7}
         if status == 7:
             return result
-        for key, pid in (
-            ("error", 118),
-            ("exhaust", 120),
-            ("pwm_1", 127),
-            ("pwm_2", 128),
-            ("humidity", 135),
-            ("temperature", 136),
-        ):
-            value = self.optional(pid, index)
-            if value is None or not math.isfinite(value):
+        result.update(self.fields(TWIN_FIELDS, index))
+        if "error" in result:
+            result["error_id"] = result["error"]
+        return result
+
+    def fields(self, fields, index=None):
+        """Bei Busgeräten adressiert die Sub-ID den Geräteplatz."""
+        result = {}
+        for key, address in fields.items():
+            pid, sub = address if index is None else (address, index)
+            value = self.optional(pid, sub)
+            if value is None:
                 continue
-            if key == "humidity" and not 0 < value <= 100:
+            if (
+                not math.isfinite(value)
+                or (pid in (107, 134, 135) and not 0 < value <= 100)
+                or (pid in (127, 128, 254, 255) and not 0 <= value <= 100)
+            ):
+                self.failures[f"{pid}:{sub}"] = "Invalid measurement"
                 continue
-            if key.startswith("pwm_") and not 0 <= value <= 100:
-                continue
-            result[key] = value
+            result[key] = (
+                value / 1000 if pid in (124, 125, 132, 250) else value
+            )
         return result
 
 
@@ -120,23 +157,25 @@ def read_state(serial=None, verify=False, settings=None):
         # Der Wechsel in die Nachtruhe kann die Stufenanzeige verändern.
         # Die beiden Schalter bleiben unabhängig von der Stufe bedienbar.
         main = {}
-        for key, pid, allowed in (
-            ("night", 209, (0, 1)),
-            ("boost", 208, (0, 1)),
-            ("level", 207, range(6)),
-        ):
-            value = reader.optional(pid, allowed=allowed)
+        for key, pid in (("night", 209), ("boost", 208)):
+            value = reader.optional(pid, allowed=(0, 1))
             if value is not None:
                 main[key] = value
-        if not main:
+        raw_level = reader.optional(207)
+        if raw_level == 7 and main.get("night") == 0:
+            # Der Modus kann zwischen den Einzelabfragen gewechselt haben.
+            night = reader.optional(209, allowed=(0, 1))
+            if night is not None:
+                main["night"] = night
+        if not main and raw_level not in range(6):
+            if raw_level is not None:
+                reader.failures["207:0"] = f"Unexpected value {raw_level}"
             raise ValueError(f"No valid PP2x status: {reader.failures}")
         if verify:
             reader.verify()
         for key, pid, sub in (
             ("mode", 200, 0),
-            ("direction", 202, 0),
             ("target", 206, 0),
-            ("remaining", 250, 0),
             ("filter_days", 257, 0),
             ("filter_due", 258, 0),
             ("fault", 300, 0),
@@ -147,7 +186,7 @@ def read_state(serial=None, verify=False, settings=None):
         ):
             value = reader.optional(pid, sub)
             if value is not None:
-                main[key] = value / 1000 if pid == 250 else value
+                main[key] = value
 
         count = reader.optional(1202, allowed=range(4))
         if count is not None:
@@ -160,6 +199,20 @@ def read_state(serial=None, verify=False, settings=None):
             reader.twin(index) if main.get("modbus") == 0 else {}
             for index in range(count or 0)
         )
+        extensions = ()
+        if serial is not None:
+            main.update(reader.fields(PP45))
+            main.update(reader.fields(CONTROLLER))
+            role = main.get("extension")
+            if role in (1, 2, 3):
+                extensions = tuple(
+                    reader.fields(EXTENSION_FIELDS, i)
+                    if main.get("modbus") == 0
+                    else {}
+                    for i in range(role)
+                )
+            if settings is None:
+                main.update(reader.fields(SLOW))
         if reader.timeouts >= 3:
             # Bei ausbleibenden Nebenwerten einmal die Zentrale prüfen.
             # Keine alte Anzeige als aktuellen Schalterzustand weitergeben.
@@ -168,7 +221,23 @@ def read_state(serial=None, verify=False, settings=None):
                 raise ValueError("Invalid PP2x response for 209")
             main["night"] = night
             reader.failures.pop("209:0", None)
-        return Reading(actual, main, twins, reader.failures)
+        if raw_level is not None:
+            main["level_raw"] = raw_level
+            if raw_level in range(6):
+                main["level"] = raw_level
+            elif (
+                raw_level == 7
+                and main.get("night") == 1
+                and main.get("boost") == 0
+            ):
+                # Nur die Anzeige ableiten. Die Schreibprüfung liest 207 roh.
+                main["level"] = 0
+            else:
+                reader.failures["207:0"] = (
+                    f"Unexpected value {raw_level} "
+                    f"(209={main.get('night')}, 208={main.get('boost')})"
+                )
+        return Reading(actual, main, twins, reader.failures, extensions)
 
 
 def write_level(serial, target, last):
