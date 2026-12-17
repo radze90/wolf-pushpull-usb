@@ -62,7 +62,7 @@ def read_settings(reader):
     for key, slot in sorted(
         SETTINGS.items(), key=lambda item: address(item[1])
     ):
-        value = reader.number(*address(slot))
+        value = reader.optional(*address(slot))
         if valid(key, value):
             values[key] = value
     return values

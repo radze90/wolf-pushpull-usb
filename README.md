@@ -3,9 +3,10 @@
 Inoffizielle Home-Assistant-Integration und eigenständige Python-CLI für die
 **WOLF FWL-PushPull RLS-K** mit USB-Kennung `24a8:0000` (PP2x).
 
-**Version 0.2.0** · HACS-Installation, Gerätedarstellung und Stufenwechsel
-wurden mit 0.1.0 an einer RLS-K erprobt. Die neuen USB-Schreibfunktionen
-für Sondermodi und Einstellungen sind noch nicht am Gerät bestätigt.
+**Version 0.2.1** · HACS-Installation, Gerätedarstellung, Stufenwechsel
+und das Starten der Nachtruhe wurden an einer RLS-K beobachtet. Die
+Verfügbarkeit während der Nachtruhe, der Abbruch über HA, der automatische
+Ablauf und die weiteren neuen Schreibfunktionen benötigen noch Praxistests.
 
 [Home Assistant](#home-assistant) · [CLI](#schnellstart-cli) ·
 [Bedienung](#bedienung) · [Lüfter und Sensoren](#lüfter-und-sensoren) ·
@@ -86,10 +87,16 @@ Messwerte des betroffenen Platzes. Entfernte Plätze bleiben als nicht
 verfügbar registriert.
 
 Die Integration liest etwa alle 15 Sekunden eine gemeinsame Messrunde.
-Die Restzeit ist eine Momentaufnahme. Bei fehlgeschlagener USB-Abfrage
-werden Entitäten nicht verfügbar. Die nächste Runde sucht den HID-Pfad neu
-und prüft vor der Wiederaufnahme die Geräteidentität und das Profil.
-Bei einem Tausch der Steuerung mit anderer Seriennummer neu einrichten.
+Die Restzeit ist eine Momentaufnahme. Fehlende Einzelwerte betreffen
+die zugehörigen Entitäten und davon abhängige Anzeigen. Die Integration
+fragt Nachtruhe (209) und Stoßlüftung (208) vor der Iststufe (207) ab.
+Liefert 207 einen unbekannten Code, wird keine Stufe erfunden.
+Nach drei aufeinanderfolgenden Zeitüberschreitungen entfallen weitere
+Nebenabfragen dieser Runde. Eine Kontrollabfrage von 209 prüft die RLS-K.
+Bei einem Verbindungsfehler, einem Profilfehler oder wenn alle drei
+Statusabfragen scheitern, bleiben die Geräte bis zur Wiederverbindung
+nicht verfügbar. Die nächste Runde sucht den HID-Pfad neu und prüft
+die Geräteidentität und das Profil.
 
 ### Nachtruhe und Stoßlüftung
 
@@ -106,12 +113,20 @@ auf niedriger Stufe kann eine HA-Zeitautomation den Lüfter auf 20 % setzen.
 | Stoßlüftung | 208 | 153, 5–90 Minuten in 5-Minuten-Schritten |
 | Nachtruhe | 209 | 401, 15–120 Minuten in 5-Minuten-Schritten |
 
-Das Gerät soll die Zeit selbst verwalten. HA sendet beim Start den Wert
-1 und beim Beenden 0 an die jeweilige ID. Diese Zuordnung folgt dem
-Parameterprofil und muss in der Praxis bestätigt werden. HA simuliert
-keinen Timer und erzwingt nach Ablauf keine vorherige Stufe. Die Rückkehr
-zur vorherigen Stufe und das vorzeitige Beenden bitte am Gerät prüfen.
-Die Einheit der Restzeiten 253 und 260 ist noch ungeklärt.
+Laut [WOLF-Anleitung, Abschnitt Einschlafmodus](https://www.manualslib.de/manual/1209271/Wolf-Pushpull-Fwl-Pushpull-45.html?page=16)
+pausiert die Lüftung auf Stufe 0 und kehrt nach dem Timer zur vorherigen
+Stufe zurück. Ein Tastendruck am Bedienfeld beendet die Pause vorzeitig.
+HA sendet beim Start 1 und beim Beenden 0 an die jeweilige ID. HA erzwingt
+keinen Neustart der Lüftung. Die Einheit der Restzeiten 253 und 260 ist
+noch ungeklärt.
+
+**Fehlersuche bei Nachtruhe** · „Aus“ ist für den Lüfter plausibel.
+„Nicht verfügbar“ bei beiden Geräten weist auf fehlende Daten hin.
+Unter Einstellungen → System → Protokolle nach `wolf_pushpull` suchen.
+`PP2x partial read` nennt die betroffenen IDs. Die Integrationsdiagnose
+enthält `failed_parameters` der letzten verwertbaren Runde und bei einem
+Gesamtausfall den Fehlertyp unter `last_error`. Bei einem Gesamtausfall
+sind die angezeigten Diagnosedaten der letzte bekannte Stand.
 
 Beim Start müssen Soll- und Iststufe übereinstimmen und der manuelle
 Betrieb aktiv sein. 152 muss für die Nachtruhe das Abschalten erlauben.

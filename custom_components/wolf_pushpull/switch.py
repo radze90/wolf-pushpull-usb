@@ -20,7 +20,8 @@ class WolfMode(WolfEntity, SwitchEntity):
 
     @property
     def is_on(self):
-        return bool(self.reading[self.key])
+        value = self.reading.get(self.key)
+        return None if value is None else bool(value)
 
     async def async_turn_on(self, **kwargs):
         await self.coordinator.async_control(self.key, 1)

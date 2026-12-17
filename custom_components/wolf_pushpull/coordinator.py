@@ -13,7 +13,7 @@ from homeassistant.helpers.update_coordinator import (
 
 from .client import Reading, read_state, write_control, write_level
 from .const import DOMAIN
-from .controls import SETTINGS
+from .controls import MODES, SETTINGS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,8 +53,18 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
             except (OSError, ValueError) as err:
                 raise UpdateFailed(str(err)) from err
             if settings is None:
-                self._settings_until = monotonic() + 300
-            if state.main["level"]:
+                complete = SETTINGS.keys() <= state.main.keys()
+                self._settings_until = monotonic() + (300 if complete else 30)
+            previous = self.data.failures if self.data else {}
+            if state.failures and state.failures != previous:
+                _LOGGER.warning("PP2x partial read: %s", state.failures)
+            elif previous and not state.failures:
+                _LOGGER.info("PP2x read recovered")
+            if (
+                state.main.get("level")
+                and state.main.get("night") == 0
+                and state.main.get("boost") == 0
+            ):
                 self._last = state.main["level"]
             return state
 
@@ -72,7 +82,8 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
                     translation_domain=DOMAIN, translation_key="offline"
                 )
             if operation is write_control:
-                self._settings_until = 0
+                if args[0] not in MODES:
+                    self._settings_until = 0
             else:
                 args = (*args, self._last)
             try:

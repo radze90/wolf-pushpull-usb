@@ -46,7 +46,7 @@ class WolfConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="confirm",
             data_schema=vol.Schema({}),
             description_placeholders={
-                "level": str(self._detected.main["level"]),
-                "count": str(self._detected.main["count"]),
+                "level": str(self._detected.main.get("level", "–")),
+                "count": str(self._detected.main.get("count", "–")),
             },
         )

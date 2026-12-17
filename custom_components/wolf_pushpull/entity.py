@@ -82,7 +82,10 @@ class WolfSetting(WolfEntity):
         if not super().available:
             return False
         if self.key.startswith("twin_"):
-            return bool(self.reading["count"]) and not self.reading["modbus"]
+            return (
+                bool(self.reading.get("count"))
+                and self.reading.get("modbus") == 0
+            )
         if self.key.startswith(("humidity_", "co2_", "voc_")):
             return bool(self.reading.get("sensor_setup"))
         return True

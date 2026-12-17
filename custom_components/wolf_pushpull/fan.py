@@ -29,11 +29,12 @@ class WolfFan(WolfEntity, FanEntity):
 
     @property
     def percentage(self):
-        return self.reading["level"] * 20
+        level = self.reading.get("level")
+        return None if level is None else level * 20
 
     @property
     def is_on(self):
-        return self.percentage > 0
+        return None if self.percentage is None else self.percentage > 0
 
     async def async_set_percentage(self, percentage):
         await self.coordinator.async_change_level(ceil(percentage / 20))
