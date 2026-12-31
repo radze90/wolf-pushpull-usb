@@ -4,24 +4,29 @@ from homeassistant.const import Platform
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
+from .api.plant import EXTENSION as EXTENSION_FIELDS
 from .const import DOMAIN
 from .coordinator import WolfCoordinator
-from .measurements import EXTENSION_FIELDS
+from .migration import initial_inventory, reconcile
+from .services import register_checks
 
 PLATFORMS = (
     Platform.BINARY_SENSOR,
     Platform.FAN,
-    Platform.NUMBER,
-    Platform.SELECT,
     Platform.SENSOR,
-    Platform.SWITCH,
 )
 
 
+async def async_setup(hass, config):
+    register_checks(hass)
+    return True
+
+
 async def async_setup_entry(hass, entry):
-    coordinator = WolfCoordinator(hass, entry)
+    coordinator = WolfCoordinator(hass, entry, initial_inventory(hass, entry))
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    reconcile(hass, entry, coordinator.inventory.active)
     _merge_extensions(hass, entry, coordinator.serial)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

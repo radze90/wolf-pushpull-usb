@@ -25,7 +25,13 @@
       "message": "Die RLS-K ist nicht erreichbar."
     },
     "write_failed": {
-      "message": "Änderung nicht sicher bestätigt. Zustand prüfen. {reason}"
+      "message": "Stellversuch erfolgt, Wirkung unklar. {reason}"
+    },
+    "pending": {
+      "message": "Ein Auftrag wird noch geprüft."
+    },
+    "not_sent": {
+      "message": "Nicht gesendet. {reason}"
     }
   },
   "entity": {
@@ -35,12 +41,6 @@
       },
       "automatic_1": {
         "name": "Sensorautomatik Betriebsart 1"
-      },
-      "boost": {
-        "name": "Stoßlüftung aktiv"
-      },
-      "digital_input": {
-        "name": "Digitaleingang aktiv"
       },
       "error": {
         "name": "Gerätefehler"
@@ -60,9 +60,6 @@
       "filter_due": {
         "name": "Filterwechsel fällig"
       },
-      "imbalance": {
-        "name": "Disbalance aktiv"
-      },
       "lost": {
         "name": "Busverbindung unterbrochen"
       },
@@ -72,17 +69,8 @@
       "modbus": {
         "name": "Modbus aktiviert"
       },
-      "night": {
-        "name": "Nachtruhe aktiv"
-      },
       "off_active": {
         "name": "Stufe Aus aktiv"
-      },
-      "reverse": {
-        "name": "Querlüftung umgekehrt"
-      },
-      "thermal_warning": {
-        "name": "Temperaturwarnung"
       },
       "twin_shutdown": {
         "name": "PP30-Notabschaltung"
@@ -93,100 +81,12 @@
         "name": "Lüftung"
       }
     },
-    "number": {
-      "boost_duration": {
-        "name": "Dauer der Stoßlüftung"
-      },
-      "co2_max": {
-        "name": "CO₂-Obergrenze"
-      },
-      "co2_min": {
-        "name": "CO₂-Untergrenze"
-      },
-      "filter_interval": {
-        "name": "Filterintervall in Monaten"
-      },
-      "humidity_max": {
-        "name": "Sensor Feuchte Obergrenze"
-      },
-      "humidity_min": {
-        "name": "Sensor Feuchte Untergrenze"
-      },
-      "led_brightness": {
-        "name": "LED-Helligkeit"
-      },
-      "led_standby": {
-        "name": "LED-Helligkeit im Standby"
-      },
-      "led_timeout": {
-        "name": "Zeit bis zum LED-Standby"
-      },
-      "night_duration": {
-        "name": "Dauer der Nachtruhe"
-      },
-      "twin_delay": {
-        "name": "PP30 Tasterverzögerung"
-      },
-      "twin_duration": {
-        "name": "PP30 Tasterdauer"
-      },
-      "twin_humidity_max": {
-        "name": "PP30 Feuchte Obergrenze"
-      },
-      "twin_humidity_min": {
-        "name": "PP30 Feuchte Untergrenze"
-      },
-      "voc_max": {
-        "name": "VOC-Obergrenze"
-      },
-      "voc_min": {
-        "name": "VOC-Untergrenze"
-      }
-    },
-    "select": {
-      "twin_button": {
-        "name": "PP30 Tasterfunktion",
-        "state": {
-          "exhaust": "Abluftbetrieb",
-          "intensive": "Intensivlüftung"
-        }
-      },
-      "twin_mode": {
-        "name": "PP30 Betriebsmodus",
-        "state": {
-          "automatic": "Automatikbetrieb",
-          "system": "Systembetrieb"
-        }
-      },
-      "twin_sensor": {
-        "name": "PP30 Sensorfunktion",
-        "state": {
-          "exhaust": "Abluftbetrieb",
-          "intensive": "Intensivlüftung"
-        }
-      }
-    },
     "sensor": {
-      "active_address": {
-        "name": "Aktuelle Busadresse"
-      },
-      "active_parameter": {
-        "name": "Aktueller Busparameter"
-      },
       "actual_1": {
         "name": "Isttastgrad PWM 1"
       },
       "actual_2": {
         "name": "Isttastgrad PWM 2"
-      },
-      "baud": {
-        "name": "Modbus-Baudrate"
-      },
-      "boost_timer": {
-        "name": "Restzeit Stoßlüftung (Rohwert)"
-      },
-      "bus_address": {
-        "name": "Modbus-Adresse"
       },
       "bus_address_internal": {
         "name": "Interne Busadresse"
@@ -197,14 +97,8 @@
       "bus_master": {
         "name": "Busmaster-Modus (Code)"
       },
-      "corrected_humidity": {
-        "name": "Luftfeuchte (korrigiert)"
-      },
       "count": {
         "name": "Konfigurierte TwinUnits"
-      },
-      "delay_left": {
-        "name": "Restzeit Einschaltverzögerung"
       },
       "direction": {
         "name": "Luftrichtung PWM 1 (Code)"
@@ -221,47 +115,14 @@
       "extension_sub_error": {
         "name": "Erweiterung {slot} · Fehler-Unter-ID"
       },
-      "fault_code": {
-        "name": "Fehlercode"
-      },
-      "fault_id": {
-        "name": "Aktuelle Fehler-ID"
-      },
-      "fault_sub_id": {
-        "name": "Aktuelle Fehler-Unter-ID"
-      },
       "filter_days": {
         "name": "Filterrestlaufzeit"
       },
       "hours": {
         "name": "Betriebsstunden"
       },
-      "hours_0": {
-        "name": "Betriebsstunden (Index 0)"
-      },
-      "hours_1": {
-        "name": "Betriebsstunden (Index 1)"
-      },
-      "hours_2": {
-        "name": "Betriebsstunden (Index 2)"
-      },
-      "hours_3": {
-        "name": "Betriebsstunden (Index 3)"
-      },
-      "hours_4": {
-        "name": "Betriebsstunden (Index 4)"
-      },
-      "hours_5": {
-        "name": "Betriebsstunden (Index 5)"
-      },
       "humidity": {
         "name": "Luftfeuchtigkeit"
-      },
-      "imbalance_delay": {
-        "name": "Disbalance-Verzögerung (Rohwert)"
-      },
-      "imbalance_run_on": {
-        "name": "Disbalance-Nachlauf (Rohwert)"
       },
       "input_function": {
         "name": "Funktion 230-V-Eingang (Code)"
@@ -269,41 +130,11 @@
       "internal_enabled": {
         "name": "Interner Sensor (Code)"
       },
-      "interval_1": {
-        "name": "Wechselintervall 1"
-      },
-      "interval_2": {
-        "name": "Wechselintervall 2"
-      },
-      "interval_3": {
-        "name": "Wechselintervall 3"
-      },
-      "interval_4": {
-        "name": "Wechselintervall 4"
-      },
-      "interval_5": {
-        "name": "Wechselintervall 5"
-      },
-      "last_address": {
-        "name": "Letzter Busfehler (Adresse)"
-      },
-      "last_parameter": {
-        "name": "Letzter Busfehler (Parameter)"
-      },
       "level": {
         "name": "Aktuelle Lüftungsstufe"
       },
       "level_raw": {
         "name": "Iststufe (Rohwert)"
-      },
-      "manual_timer": {
-        "name": "Sensorbetrieb manuell aus (Restzeit roh)"
-      },
-      "master_state": {
-        "name": "Busmaster (Statuscode)"
-      },
-      "maximum_left": {
-        "name": "Restzeit Maximalstufe"
       },
       "mismatches": {
         "name": "Busparameter-Abweichungen"
@@ -314,17 +145,8 @@
       "mode_target": {
         "name": "Betriebsartvorgabe (Code)"
       },
-      "night_timer": {
-        "name": "Restzeit Nachtruhe (Rohwert)"
-      },
-      "ntc": {
-        "name": "NTC-Temperatur der Steuerung"
-      },
       "off_allowed": {
         "name": "Abschaltung freigegeben (0/1)"
-      },
-      "off_timer": {
-        "name": "Restzeit Stufe Aus (Rohwert)"
       },
       "panel_level": {
         "name": "Lüftungsstufe am Bedienfeld"
@@ -338,32 +160,11 @@
       "pwm_2": {
         "name": "Tastgrad Lüfter 2"
       },
-      "radio": {
-        "name": "EnOcean aktiviert (0/1)"
-      },
-      "raw_humidity": {
-        "name": "Luftfeuchte (Rohwert)"
-      },
-      "raw_temperature": {
-        "name": "Temperatur (Rohwert)"
-      },
-      "remaining": {
-        "name": "Zeit bis zum Richtungswechsel"
-      },
-      "run_on": {
-        "name": "PP30-Entfeuchtungsnachlauf"
-      },
-      "run_on_left": {
-        "name": "Restzeit Entfeuchtungsnachlauf"
-      },
       "sensor_count": {
         "name": "Anzahl Sensoren"
       },
       "sensor_setup": {
         "name": "Sensorbelegung (Code)"
-      },
-      "severity": {
-        "name": "Fehlerschwere (Code)"
       },
       "status": {
         "name": "Betriebszustand",
@@ -385,9 +186,6 @@
       "sub_error": {
         "name": "Fehler-Unter-ID"
       },
-      "supply_delay": {
-        "name": "Zuluftnachlauf in Minuten"
-      },
       "target": {
         "name": "Manuelle Stufenvorgabe"
       },
@@ -403,31 +201,132 @@
       "timeouts": {
         "name": "Unbeantwortete Busanfragen"
       },
-      "twin_interval_1": {
-        "name": "PP30-Wechselintervall 1"
+      "twin_mode": {
+        "name": "PP30 Betriebsmodus",
+        "state": {
+          "automatic": "Automatikbetrieb",
+          "system": "Systembetrieb"
+        }
       },
-      "twin_interval_2": {
-        "name": "PP30-Wechselintervall 2"
+      "twin_sensor": {
+        "name": "PP30 Sensorfunktion",
+        "state": {
+          "exhaust": "Abluftbetrieb",
+          "intensive": "Intensivlüftung"
+        }
       },
-      "twin_interval_3": {
-        "name": "PP30-Wechselintervall 3"
+      "night_duration": {
+        "name": "Dauer der Nachtruhe"
       },
-      "twin_interval_4": {
-        "name": "PP30-Wechselintervall 4"
+      "boost_duration": {
+        "name": "Dauer der Stoßlüftung"
       },
-      "twin_interval_5": {
-        "name": "PP30-Wechselintervall 5"
+      "operation": {
+        "name": "Betriebszustand",
+        "state": {
+          "off": "Aus",
+          "level_1": "Stufe 1",
+          "level_2": "Stufe 2",
+          "level_3": "Stufe 3",
+          "level_4": "Stufe 4",
+          "level_5": "Stufe 5",
+          "automatic": "Automatik",
+          "unclear": "Status unklar",
+          "shutdown": "Abschaltung gemeldet · Bedienfeld prüfen"
+        }
       },
-      "twin_system": {
-        "name": "PP30-System (Code)"
+      "overview": {
+        "name": "Anlagenübersicht",
+        "state": {
+          "internal_master": "Interner Bus · Hauptsteuerung",
+          "unconfirmed": "Interner Bus oder Rolle unbestätigt"
+        }
+      },
+      "internal_humidity": {
+        "name": "Interne Feuchte"
+      },
+      "external_1_humidity": {
+        "name": "Extern 1 · Feuchte"
+      },
+      "external_1_co2": {
+        "name": "Extern 1 · CO₂"
+      },
+      "external_1_voc": {
+        "name": "Extern 1 · VOC"
+      },
+      "external_2_humidity": {
+        "name": "Extern 2 · Feuchte"
+      },
+      "external_2_co2": {
+        "name": "Extern 2 · CO₂"
+      },
+      "external_2_voc": {
+        "name": "Extern 2 · VOC"
+      },
+      "external_3_humidity": {
+        "name": "Extern 3 · Feuchte"
+      },
+      "external_3_co2": {
+        "name": "Extern 3 · CO₂"
+      },
+      "external_3_voc": {
+        "name": "Extern 3 · VOC"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Bedienung und Messkanäle",
+        "description": "Vor Freigabe Automationen prüfen. Aus/Ein erst nach geprüftem Rückweg. Nur mit dokumentiertem Vergleich zur WOLF-Anzeige zuordnen. Extern den USB-Index 0–3 angeben. Offene Zuordnungen auf „-“ lassen.",
+        "data": {
+          "internal_humidity": "Interne Feuchte · Parameter",
+          "external_1_humidity": "Extern 1 · Feuchte",
+          "external_1_co2": "Extern 1 · CO₂",
+          "external_1_voc": "Extern 1 · VOC",
+          "external_2_humidity": "Extern 2 · Feuchte",
+          "external_2_co2": "Extern 2 · CO₂",
+          "external_2_voc": "Extern 2 · VOC",
+          "external_3_humidity": "Extern 3 · Feuchte",
+          "external_3_co2": "Extern 3 · CO₂",
+          "external_3_voc": "Extern 3 · VOC",
+          "access": "Bedienfreigabe"
+        }
       }
     },
-    "switch": {
-      "boost": {
-        "name": "Stoßlüftung"
-      },
-      "night": {
-        "name": "Nachtruhe"
+    "abort": {
+      "no_sensors": "Keine bestätigte Zubehörbelegung."
+    },
+    "error": {
+      "duplicate": "Messkanal doppelt zugeordnet."
+    }
+  },
+  "services": {
+    "check": {
+      "name": "Anlage prüfen",
+      "description": "Liest den Zustand der RLS-K und wertet den Prüfverlauf aus. Eine Zeitmarke protokolliert nur eine Beobachtung.",
+      "fields": {
+        "marker": {
+          "name": "Beobachtung",
+          "description": "Nur Ereignisse markieren, die am Wandbedienteil beobachtet wurden. Keine Änderung der Anlage."
+        }
+      }
+    }
+  },
+  "selector": {
+    "marker": {
+      "options": {
+        "status": "Nur Status abrufen",
+        "baseline": "Ausgangsmessung für neue Messreihe",
+        "night_start": "Einschlafmodus am Bedienfeld gestartet",
+        "boost_start": "Stoßlüftung am Bedienfeld gestartet",
+        "natural_end": "Natürliches Ende beobachtet",
+        "restart": "Erneuter Start beobachtet",
+        "cancel": "Abbruch am Bedienfeld beobachtet",
+        "wall_off": "Am Bedienfeld ausgeschaltet",
+        "wall_on": "Am Bedienfeld eingeschaltet",
+        "finish": "Aufzeichnung beenden",
+        "details": "Technische Details lesen"
       }
     }
   }

@@ -1,0 +1,19 @@
+check:
+  fields:
+    marker:
+      default: status
+      selector:
+        select:
+          translation_key: marker
+          options:
+            - status
+            - baseline
+            - night_start
+            - boost_start
+            - natural_end
+            - restart
+            - cancel
+            - wall_off
+            - wall_on
+            - finish
+            - details

@@ -11,14 +11,8 @@ from .entity import WolfEntity, add_measurements
 
 PROBLEM = BinarySensorDeviceClass.PROBLEM
 MAIN = (
-    BinarySensorEntityDescription(key="boost", icon="mdi:fan-plus"),
-    BinarySensorEntityDescription(key="night", icon="mdi:weather-night"),
     BinarySensorEntityDescription(key="filter_due", device_class=PROBLEM),
     BinarySensorEntityDescription(key="fault", device_class=PROBLEM),
-    BinarySensorEntityDescription(
-        key="modbus",
-        entity_category=EntityCategory.DIAGNOSTIC,
-    ),
 )
 TWIN = (
     BinarySensorEntityDescription(key="error", device_class=PROBLEM),
@@ -29,31 +23,24 @@ TWIN = (
 
 def diagnostic(key, problem=False):
     return BinarySensorEntityDescription(
-        key=key,
-        entity_category=EntityCategory.DIAGNOSTIC,
+        key=key, entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         device_class=PROBLEM if problem else None,
     )
 
 
-MAIN += (
-    diagnostic("twin_shutdown", True),
-    diagnostic("automatic_0"),
-    diagnostic("automatic_1"),
-    diagnostic("external_input"),
-    diagnostic("imbalance"),
-    diagnostic("off_active"),
-    diagnostic("master_off"),
-    diagnostic("reverse"),
-    diagnostic("thermal_warning", True),
-)
-TWIN += (diagnostic("digital_input"),)
+MAIN += tuple(diagnostic(key) for key in (
+    "modbus", "automatic_0", "automatic_1", "external_input",
+    "off_active", "master_off",
+))
 EXTENSION = (diagnostic("extension_off"),)
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    add_measurements(
-        entry, async_add_entities, WolfBinarySensor, MAIN, TWIN, EXTENSION
-    )
+    main = MAIN
+    if entry.runtime_data.inventory.active.get("twins"):
+        main += (diagnostic("twin_shutdown", True),)
+    add_measurements(entry, async_add_entities, WolfBinarySensor, main, TWIN, EXTENSION)
 
 
 class WolfBinarySensor(WolfEntity, BinarySensorEntity):

@@ -3,8 +3,8 @@
 import struct
 import time
 
-from .profile import PROFILE, WIRE
-from .values import interpret, scalar
+from .profile import CODES, PROFILE, WIRE
+from .values import four_bytes, interpret, scalar
 
 
 def exchange(dev, param, seq, sub_id=0, count=1):
@@ -106,3 +106,36 @@ def sample(session, pid, sub):
         report = exchange(session.dev, pid, session.next_id(), sub_id=sub)
         raw = report[: struct.calcsize("<" + WIRE[pid])]
     return {"raw": raw.hex(), "value": interpret(pid, raw)}
+
+
+class Reader:
+    """Serielle Abfragen und Profilprüfung für CLI und HA."""
+
+    def __init__(self, dev, info):
+        self.dev = dev
+        self.serial = info.get("serial_number") or ""
+        self.seq = 0
+
+    def next_id(self) -> int:
+        if getattr(self, "before_request", None):
+            self.before_request()
+        if self.seq:
+            time.sleep(0.08)
+        self.seq = self.seq % 255 + 1
+        return self.seq
+
+    def get(self, param, sub=0):
+        data = exchange(self.dev, param, self.next_id(), sub_id=sub)
+        return four_bytes(param, data)
+
+    def validate_profile(self) -> None:
+        """Prüfe ID, Zugriffsrechte, Datentyp und Anzahl vor der Sicherung."""
+        table = metadata(self, (51, 56, 57, 58))
+        expected = [
+            (p, access, CODES[typ], n)
+            for p, (_, typ, n, access, _) in PROFILE.items()
+        ]
+        if sorted(table) != sorted(expected):
+            raise ValueError(
+                "Gerätekatalog weicht vom Profil ab. types und catalog prüfen."
+            )

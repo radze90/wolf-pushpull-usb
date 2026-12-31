@@ -16,11 +16,18 @@ class WolfFan(WolfEntity, FanEntity):
     def speed_count(self):
         return 5
 
-    _attr_supported_features = (
-        FanEntityFeature.TURN_ON
-        | FanEntityFeature.TURN_OFF
-        | FanEntityFeature.SET_SPEED
-    )
+    @property
+    def supported_features(self):
+        if self.coordinator.reason():
+            return FanEntityFeature(0)
+        features = FanEntityFeature.SET_SPEED | FanEntityFeature.TURN_ON
+        if self.coordinator.access == "power" and self.reading.get("off_allowed") == 1:
+            features |= FanEntityFeature.TURN_OFF
+        return features
+
+    @property
+    def extra_state_attributes(self):
+        return {"blocked": self.coordinator.reason()}
 
     def __init__(self, coordinator):
         super().__init__(coordinator, "level")
@@ -37,6 +44,8 @@ class WolfFan(WolfEntity, FanEntity):
         return None if self.percentage is None else self.percentage > 0
 
     async def async_set_percentage(self, percentage):
+        if not 0 <= percentage <= 100:
+            raise ValueError("0–100 %")
         await self.coordinator.async_change_level(ceil(percentage / 20))
 
     async def async_turn_on(self, percentage=None, preset_mode=None, **kwargs):

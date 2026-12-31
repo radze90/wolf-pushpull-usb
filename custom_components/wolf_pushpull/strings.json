@@ -25,7 +25,13 @@
       "message": "The RLS-K is unavailable."
     },
     "write_failed": {
-      "message": "Change not confirmed. Check the controller. {reason}"
+      "message": "Command attempted, effect uncertain. {reason}"
+    },
+    "pending": {
+      "message": "A command is pending."
+    },
+    "not_sent": {
+      "message": "Not sent. {reason}"
     }
   },
   "entity": {
@@ -35,12 +41,6 @@
       },
       "automatic_1": {
         "name": "Sensor control mode 1"
-      },
-      "boost": {
-        "name": "Boost active"
-      },
-      "digital_input": {
-        "name": "Digital input active"
       },
       "error": {
         "name": "Device fault"
@@ -60,9 +60,6 @@
       "filter_due": {
         "name": "Filter replacement due"
       },
-      "imbalance": {
-        "name": "Imbalance active"
-      },
       "lost": {
         "name": "Bus connection lost"
       },
@@ -72,17 +69,8 @@
       "modbus": {
         "name": "Modbus enabled"
       },
-      "night": {
-        "name": "Night mode active"
-      },
       "off_active": {
         "name": "Off level active"
-      },
-      "reverse": {
-        "name": "Cross ventilation reversed"
-      },
-      "thermal_warning": {
-        "name": "Temperature warning"
       },
       "twin_shutdown": {
         "name": "PP30 emergency shutdown"
@@ -93,100 +81,12 @@
         "name": "Ventilation"
       }
     },
-    "number": {
-      "boost_duration": {
-        "name": "Boost duration"
-      },
-      "co2_max": {
-        "name": "Upper CO₂ limit"
-      },
-      "co2_min": {
-        "name": "Lower CO₂ limit"
-      },
-      "filter_interval": {
-        "name": "Filter interval in months"
-      },
-      "humidity_max": {
-        "name": "Sensor upper humidity limit"
-      },
-      "humidity_min": {
-        "name": "Sensor lower humidity limit"
-      },
-      "led_brightness": {
-        "name": "LED brightness"
-      },
-      "led_standby": {
-        "name": "Standby LED brightness"
-      },
-      "led_timeout": {
-        "name": "LED standby delay"
-      },
-      "night_duration": {
-        "name": "Night mode duration"
-      },
-      "twin_delay": {
-        "name": "PP30 button delay"
-      },
-      "twin_duration": {
-        "name": "PP30 button duration"
-      },
-      "twin_humidity_max": {
-        "name": "PP30 upper humidity limit"
-      },
-      "twin_humidity_min": {
-        "name": "PP30 lower humidity limit"
-      },
-      "voc_max": {
-        "name": "Upper VOC limit"
-      },
-      "voc_min": {
-        "name": "Lower VOC limit"
-      }
-    },
-    "select": {
-      "twin_button": {
-        "name": "PP30 button function",
-        "state": {
-          "exhaust": "Exhaust",
-          "intensive": "Intensive ventilation"
-        }
-      },
-      "twin_mode": {
-        "name": "PP30 operating mode",
-        "state": {
-          "automatic": "Automatic",
-          "system": "System"
-        }
-      },
-      "twin_sensor": {
-        "name": "PP30 sensor function",
-        "state": {
-          "exhaust": "Exhaust",
-          "intensive": "Intensive ventilation"
-        }
-      }
-    },
     "sensor": {
-      "active_address": {
-        "name": "Active bus address"
-      },
-      "active_parameter": {
-        "name": "Active bus parameter"
-      },
       "actual_1": {
         "name": "Actual duty cycle PWM 1"
       },
       "actual_2": {
         "name": "Actual duty cycle PWM 2"
-      },
-      "baud": {
-        "name": "Modbus baud rate"
-      },
-      "boost_timer": {
-        "name": "Boost timer (raw)"
-      },
-      "bus_address": {
-        "name": "Modbus address"
       },
       "bus_address_internal": {
         "name": "Internal bus address"
@@ -197,14 +97,8 @@
       "bus_master": {
         "name": "Bus master mode (code)"
       },
-      "corrected_humidity": {
-        "name": "Humidity (corrected)"
-      },
       "count": {
         "name": "Configured TwinUnits"
-      },
-      "delay_left": {
-        "name": "Start delay remaining"
       },
       "direction": {
         "name": "PWM 1 direction (code)"
@@ -221,47 +115,14 @@
       "extension_sub_error": {
         "name": "Extension {slot} · Error sub-ID"
       },
-      "fault_code": {
-        "name": "Error code"
-      },
-      "fault_id": {
-        "name": "Current error ID"
-      },
-      "fault_sub_id": {
-        "name": "Current error sub-ID"
-      },
       "filter_days": {
         "name": "Filter life remaining"
       },
       "hours": {
         "name": "Operating hours"
       },
-      "hours_0": {
-        "name": "Operating hours (index 0)"
-      },
-      "hours_1": {
-        "name": "Operating hours (index 1)"
-      },
-      "hours_2": {
-        "name": "Operating hours (index 2)"
-      },
-      "hours_3": {
-        "name": "Operating hours (index 3)"
-      },
-      "hours_4": {
-        "name": "Operating hours (index 4)"
-      },
-      "hours_5": {
-        "name": "Operating hours (index 5)"
-      },
       "humidity": {
         "name": "Humidity"
-      },
-      "imbalance_delay": {
-        "name": "Imbalance delay (raw)"
-      },
-      "imbalance_run_on": {
-        "name": "Imbalance run-on (raw)"
       },
       "input_function": {
         "name": "230 V input function (code)"
@@ -269,41 +130,11 @@
       "internal_enabled": {
         "name": "Internal sensor (code)"
       },
-      "interval_1": {
-        "name": "Change interval 1"
-      },
-      "interval_2": {
-        "name": "Change interval 2"
-      },
-      "interval_3": {
-        "name": "Change interval 3"
-      },
-      "interval_4": {
-        "name": "Change interval 4"
-      },
-      "interval_5": {
-        "name": "Change interval 5"
-      },
-      "last_address": {
-        "name": "Last bus error address"
-      },
-      "last_parameter": {
-        "name": "Last bus error parameter"
-      },
       "level": {
         "name": "Current level"
       },
       "level_raw": {
         "name": "Actual level (raw)"
-      },
-      "manual_timer": {
-        "name": "Sensor override timer (raw)"
-      },
-      "master_state": {
-        "name": "Bus master state (code)"
-      },
-      "maximum_left": {
-        "name": "Maximum level time remaining"
       },
       "mismatches": {
         "name": "Bus parameter mismatches"
@@ -314,17 +145,8 @@
       "mode_target": {
         "name": "Requested mode (code)"
       },
-      "night_timer": {
-        "name": "Night timer (raw)"
-      },
-      "ntc": {
-        "name": "Controller NTC temperature"
-      },
       "off_allowed": {
         "name": "Off permitted (0/1)"
-      },
-      "off_timer": {
-        "name": "Off timer (raw)"
       },
       "panel_level": {
         "name": "Panel level"
@@ -338,32 +160,11 @@
       "pwm_2": {
         "name": "Fan 2 duty cycle"
       },
-      "radio": {
-        "name": "EnOcean enabled (0/1)"
-      },
-      "raw_humidity": {
-        "name": "Humidity (raw)"
-      },
-      "raw_temperature": {
-        "name": "Temperature (raw)"
-      },
-      "remaining": {
-        "name": "Time until direction change"
-      },
-      "run_on": {
-        "name": "PP30 dehumidification run-on"
-      },
-      "run_on_left": {
-        "name": "Dehumidification run-on remaining"
-      },
       "sensor_count": {
         "name": "Sensor count"
       },
       "sensor_setup": {
         "name": "Sensor assignment (code)"
-      },
-      "severity": {
-        "name": "Error severity (code)"
       },
       "status": {
         "name": "Operating state",
@@ -385,9 +186,6 @@
       "sub_error": {
         "name": "Error sub-ID"
       },
-      "supply_delay": {
-        "name": "Supply air overrun in minutes"
-      },
       "target": {
         "name": "Manual target level"
       },
@@ -403,31 +201,132 @@
       "timeouts": {
         "name": "Unanswered bus requests"
       },
-      "twin_interval_1": {
-        "name": "PP30 change interval 1"
+      "twin_mode": {
+        "name": "PP30 operating mode",
+        "state": {
+          "automatic": "Automatic",
+          "system": "System"
+        }
       },
-      "twin_interval_2": {
-        "name": "PP30 change interval 2"
+      "twin_sensor": {
+        "name": "PP30 sensor function",
+        "state": {
+          "exhaust": "Exhaust",
+          "intensive": "Intensive ventilation"
+        }
       },
-      "twin_interval_3": {
-        "name": "PP30 change interval 3"
+      "night_duration": {
+        "name": "Night mode duration"
       },
-      "twin_interval_4": {
-        "name": "PP30 change interval 4"
+      "boost_duration": {
+        "name": "Boost duration"
       },
-      "twin_interval_5": {
-        "name": "PP30 change interval 5"
+      "operation": {
+        "name": "Operating state",
+        "state": {
+          "off": "Off",
+          "level_1": "Level 1",
+          "level_2": "Level 2",
+          "level_3": "Level 3",
+          "level_4": "Level 4",
+          "level_5": "Level 5",
+          "automatic": "Automatic",
+          "unclear": "Uncertain state",
+          "shutdown": "Shutdown indicated · check wall control"
+        }
       },
-      "twin_system": {
-        "name": "PP30 system (code)"
+      "overview": {
+        "name": "System overview",
+        "state": {
+          "internal_master": "Internal bus · master",
+          "unconfirmed": "Internal bus or role unconfirmed"
+        }
+      },
+      "internal_humidity": {
+        "name": "Internal humidity"
+      },
+      "external_1_humidity": {
+        "name": "External 1 · Humidity"
+      },
+      "external_1_co2": {
+        "name": "External 1 · CO₂"
+      },
+      "external_1_voc": {
+        "name": "External 1 · VOC"
+      },
+      "external_2_humidity": {
+        "name": "External 2 · Humidity"
+      },
+      "external_2_co2": {
+        "name": "External 2 · CO₂"
+      },
+      "external_2_voc": {
+        "name": "External 2 · VOC"
+      },
+      "external_3_humidity": {
+        "name": "External 3 · Humidity"
+      },
+      "external_3_co2": {
+        "name": "External 3 · CO₂"
+      },
+      "external_3_voc": {
+        "name": "External 3 · VOC"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Controls and sensors",
+        "description": "Check automations before enabling controls. Use documented comparisons with the WOLF display only. Choose USB index 0–3 for external sensors. Leave unconfirmed channels at “-”.",
+        "data": {
+          "internal_humidity": "Internal humidity · parameter",
+          "external_1_humidity": "External 1 · Humidity",
+          "external_1_co2": "External 1 · CO₂",
+          "external_1_voc": "External 1 · VOC",
+          "external_2_humidity": "External 2 · Humidity",
+          "external_2_co2": "External 2 · CO₂",
+          "external_2_voc": "External 2 · VOC",
+          "external_3_humidity": "External 3 · Humidity",
+          "external_3_co2": "External 3 · CO₂",
+          "external_3_voc": "External 3 · VOC",
+          "access": "Control access"
+        }
       }
     },
-    "switch": {
-      "boost": {
-        "name": "Boost"
-      },
-      "night": {
-        "name": "Night mode"
+    "abort": {
+      "no_sensors": "No confirmed accessory slots."
+    },
+    "error": {
+      "duplicate": "Duplicate channel assignment."
+    }
+  },
+  "services": {
+    "check": {
+      "name": "Check system",
+      "description": "Read the RLS-K and summarize its history. A marker only records an observation.",
+      "fields": {
+        "marker": {
+          "name": "Observation",
+          "description": "Mark events observed at the wall control. No system settings are changed."
+        }
+      }
+    }
+  },
+  "selector": {
+    "marker": {
+      "options": {
+        "status": "Read status only",
+        "baseline": "New baseline",
+        "night_start": "Night mode started at wall control",
+        "boost_start": "Boost started at wall control",
+        "natural_end": "Natural end observed",
+        "restart": "Restart observed",
+        "cancel": "Cancellation observed at wall control",
+        "wall_off": "Wall control off",
+        "wall_on": "Wall control on",
+        "finish": "Finish recording",
+        "details": "Read details"
       }
     }
   }

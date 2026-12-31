@@ -1,10 +1,12 @@
-"""Gemeinsame Abfrage und Serialisierung aller USB-Zugriffe."""
+"""Serialisierter USB-Zugriff, bestätigte Ausstattung und Prüfverlauf."""
 
 import asyncio
 import logging
+import time
 from collections import deque
-from datetime import datetime, timedelta, timezone
-from time import monotonic
+from copy import deepcopy
+from datetime import timedelta
+from threading import Event
 
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import (
@@ -12,161 +14,204 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 
-from .client import Reading, read_state, write_control, write_level
+from .api.levels import Unconfirmed
+from .api.plant import Reading, blocked, evaluate
+from .client import read_state, write_level
 from .const import DOMAIN
-from .controls import MODES, SETTINGS
-from .measurements import SLOW
 
 _LOGGER = logging.getLogger(__name__)
 
 
-HISTORY_KEYS = (
-    "twin_mode",
-    "mode",
-    "panel_level",
-    "direction",
-    "automatic_0",
-    "automatic_1",
-    "mode_target",
-    "target",
-    "level_raw",
-    "boost",
-    "night",
-    "remaining",
-    "off_timer",
-    "boost_timer",
-    "actual_1",
-    "actual_2",
-    "filter_days",
-    "filter_due",
-    "night_timer",
-    "fault",
-    "bus_errors",
-    "timeouts",
-)
+class Inventory:
+    """Erweitere sofort. Verkleinere erst nach zwei gültigen Leserunden."""
+
+    def __init__(self, saved):
+        self.active = dict(saved)
+        self.pending = {}
+
+    def update(self, observed):
+        before = self.active.copy()
+        for key, value in observed.items():
+            current = self.active.get(key)
+            if value is None or value == current:
+                self.pending.pop(key, None)
+                continue
+            removing = current is not None and (
+                bool(set(current) - set(value))
+                if key == "channels" else value < current
+            )
+            if removing and self.pending.get(key) != value:
+                self.pending[key] = value
+                continue
+            self.active[key] = value
+            self.pending.pop(key, None)
+        return before != self.active
 
 
 class WolfCoordinator(DataUpdateCoordinator[Reading]):
-    def __init__(self, hass, entry):
+    def __init__(self, hass, entry, saved):
         super().__init__(
-            hass,
-            _LOGGER,
-            name=DOMAIN,
-            config_entry=entry,
+            hass, _LOGGER, name=DOMAIN, config_entry=entry,
             update_interval=timedelta(seconds=15),
-            always_update=False,
         )
+        self.entry = entry
         self.serial = entry.data["serial"]
+        self.inventory = Inventory(saved)
         self._usb_lock = asyncio.Lock()
-        self.history = deque(maxlen=12)
-        self._last = 1
-        self._settings_until = 0
+        self._busy = False
+        self._last = self._saved_level()
+        self.access = entry.options.get("access", "read")
+        self._verify = True
+        cache = hass.data.setdefault(DOMAIN, {})
+        self.history = cache.setdefault((entry.entry_id, self.serial), deque(maxlen=1200))
+        self.recording = False
+        for row in reversed(self.history):
+            if row.get("note") in ("baseline", "finish"):
+                self.recording = row["note"] == "baseline"
+                break
+        self._details = False
+
+    def _saved_level(self):
+        saved = self.entry.data.get("resume", {})
+        if saved.get("serial") == self.serial and saved.get("level") in range(1, 6):
+            return saved["level"]
+        return None
+
+    def _mapping(self):
+        return {**self.entry.options.get("channels", {}),
+                "_setup": self.entry.options.get("setup")}
+
+    async def _job(self, operation, *args):
+        # Bei Abbruch des HA-Tasks hält der Executor das Gerät bis zum close.
+        job = asyncio.ensure_future(self.hass.async_add_executor_job(operation, *args))
+        try:
+            return await asyncio.shield(job)
+        except asyncio.CancelledError:
+            if operation is write_level:
+                args[-1].set()
+                self._verify = True
+            await asyncio.gather(job, return_exceptions=True)
+            raise
 
     async def _async_update_data(self):
         async with self._usb_lock:
-            verify = not self.last_update_success or self.data is None
-            settings = None
-            if not verify and monotonic() < self._settings_until:
-                settings = {
-                    key: self.data.main[key]
-                    for key in (*SETTINGS, *SLOW)
-                    if key in self.data.main
-                }
-            started = monotonic()
-            _LOGGER.debug(
-                "PP2x poll verify=%s settings=%s", verify, settings is None
-            )
+            previous = None if self._verify else self.data.frame
             try:
-                state = await self.hass.async_add_executor_job(
-                    read_state,
-                    self.serial,
-                    verify,
-                    settings,
+                state = await self._job(
+                    read_state, self.serial, self._verify, previous,
+                    self._mapping(),
+                    self._details, self.recording,
                 )
             except (OSError, ValueError) as err:
-                _LOGGER.debug(
-                    "PP2x poll failed after %.3f s (%s, errno=%s)",
-                    monotonic() - started,
-                    type(err).__name__,
-                    getattr(err, "errno", None),
-                )
+                self._verify = True
+                self._last = self._saved_level()
+                self.inventory.pending.clear()
+                self.history.append({"started": time.time(),
+                                     "error": type(err).__name__})
                 raise UpdateFailed(str(err)) from err
-            elapsed = round(monotonic() - started, 3)
-            _LOGGER.debug(
-                "PP2x poll completed in %.3f s, failures=%s",
-                elapsed,
-                list(state.failures),
-            )
-            if settings is None:
-                complete = (SETTINGS.keys() | SLOW.keys()) <= state.main.keys()
-                self._settings_until = monotonic() + (300 if complete else 30)
-            previous = self.data.failures if self.data else {}
-            if state.failures and state.failures != previous:
-                _LOGGER.warning("PP2x partial read: %s", state.failures)
-            elif previous and not state.failures:
-                _LOGGER.info("PP2x read recovered")
-            if (
-                state.main.get("level")
-                and state.main.get("night") == 0
-                and state.main.get("boost") == 0
-            ):
+            self._verify = False
+            details = self._details
+            self._details = False
+            if blocked(state.main) is None and state.main["level"]:
                 self._last = state.main["level"]
-            sample = {
-                k: state.main[k] for k in HISTORY_KEYS if k in state.main
-            }
-            self.history.append(
-                {
-                    "utc": datetime.now(timezone.utc).isoformat(),
-                    "duration_s": elapsed,
-                    "failed": list(state.failures),
-                    "twins": [
-                        {
-                            key: twin[key]
-                            for key in ("status", "exhaust", "pwm_1", "pwm_2")
-                            if key in twin
-                        }
-                        for twin in state.twins
-                    ],
-                    **sample,
-                }
-            )
+                if self.entry.data.get("resume"):
+                    self.hass.config_entries.async_update_entry(
+                        self.entry, data={**self.entry.data, "resume": {}}
+                    )
+            record = state.frame.export()
+            record["operation"] = state.main["operation"]
+            if not self.recording and not details:
+                record["scope"] = "status"
+                if self.history and self.history[-1].get("scope") == "status":
+                    self.history.pop()
+            self.history.append(record)
+            _LOGGER.debug("PP2x %s", record)
+            if self.inventory.update(state.capabilities):
+                self.hass.config_entries.async_update_entry(
+                    self.entry, data={**self.entry.data,
+                                      "inventory": self.inventory.active.copy()}
+                )
+                if self.data is not None:
+                    self.hass.config_entries.async_schedule_reload(
+                        self.entry.entry_id
+                    )
             return state
 
+    def reason(self, target=None):
+        if self.access not in ("levels", "power"):
+            return "Nur Lesen in den Integrationsoptionen freigegeben"
+        if target == 0 and self.access != "power":
+            return "Dauerhaftes Aus nicht freigegeben"
+        if target == 0 and self.data.main.get("off_allowed") != 1:
+            return "Aus nicht freigegeben (152)"
+        return blocked(self.data.main)
+
     async def async_change_level(self, target):
-        await self._async_write(write_level, target)
+        if self._busy:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="pending"
+            )
+        self._busy = True
+        try:
+            await self._change_level(target, time.monotonic() + 15)
+        finally:
+            self._busy = False
 
-    async def async_control(self, key, value):
-        await self._async_write(write_control, key, value)
-
-    async def _async_write(self, operation, *args):
+    async def _change_level(self, target, deadline):
         failure = None
         async with self._usb_lock:
-            if not self.last_update_success:
+            if not self.last_update_success or self._verify:
                 raise HomeAssistantError(
                     translation_domain=DOMAIN, translation_key="offline"
                 )
-            _LOGGER.debug("PP2x request %s %s", operation.__name__, args)
-            if operation is write_control:
-                if args[0] not in MODES:
-                    self._settings_until = 0
-            else:
-                args = (*args, self._last)
-            try:
-                result = await self.hass.async_add_executor_job(
-                    operation, self.serial, *args
+            reason = self.reason(target)
+            if (not reason and target is None and not self._last
+                    and self.data.main.get("level") == 0):
+                reason = "Bitte ausdrücklich Stufe 1–5 wählen"
+            if reason:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="not_sent",
+                    translation_placeholders={"reason": reason},
                 )
-                if operation is write_level:
-                    self._last = result
+            try:
+                remembered, feedback, sent = await self._job(
+                    write_level, self.serial, target, self._last, deadline, Event()
+                )
             except (ValueError, OSError) as err:
-                _LOGGER.debug("PP2x request failed: %s", err)
                 failure = err
+                self._verify = True
             else:
-                _LOGGER.debug("PP2x request confirmed: %s", operation.__name__)
-        # Auch eine verlorene Quittung kann eine wirksame Änderung bedeuten.
+                self._last = remembered
+                resume = self.entry.data.get("resume", {})
+                if sent:
+                    resume = ({"serial": self.serial, "level": remembered}
+                              if target == 0 and remembered else {})
+                    if self.recording:
+                        self.history.append({
+                            "started": time.time(),
+                            "note": f"HA confirmed 206={feedback.get(206)}",
+                        })
+                if self.entry.data.get("resume", {}) != resume:
+                    self.hass.config_entries.async_update_entry(
+                        self.entry, data={**self.entry.data, "resume": resume}
+                    )
+                frame = deepcopy(self.data.frame)
+                for key, stamp in feedback.times.items():
+                    frame.put(key, feedback.values.get(key), stamp,
+                              feedback.failed.get(key))
+                state = evaluate(frame, time.time(), self._mapping())
+                state.serial = self.serial
+                self.async_set_updated_data(state)
+                return
+        if isinstance(failure, (Unconfirmed, OSError)):
+            await self.async_refresh()
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="write_failed" if isinstance(failure, Unconfirmed)
+            else "not_sent",
+            translation_placeholders={"reason": str(failure)},
+        ) from failure
+
+    async def async_details(self):
+        self._details = True
         await self.async_refresh()
-        if failure is not None:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="write_failed",
-                translation_placeholders={"reason": str(failure)},
-            ) from failure
