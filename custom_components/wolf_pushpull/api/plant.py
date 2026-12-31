@@ -386,7 +386,9 @@ def evaluate(frame, now, mapping=None):
             for i in range(1, setup[1] + 1)
         ] if setup else None,
         "time_functions": {
-            "usb_commands_verified": False, "excludes_lt": True,
+            # Praxisnachweis für Dauer, Start und Abbruch, keine Schreibfreigabe.
+            "usb_commands_verified": (frame.get(6000), frame.get(6000, 1)) == (2, 11),
+            "excludes_lt": True,
             "pp30_system_mode": data["twin_mode"] == 1 if "twin_mode" in data else None,
         },
     }

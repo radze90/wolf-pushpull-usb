@@ -305,7 +305,7 @@
     "step": {
       "init": {
         "title": "Controls and sensors",
-        "description": "Check automations before enabling controls. Use documented comparisons with the WOLF display only. Choose USB index 0–3 for external sensors. Leave unconfirmed channels at “-”. Timed controls require power access. USB commands are experimental. Verify each at the panel.",
+        "description": "Check automations before enabling controls. Use documented comparisons with the WOLF display only. Choose USB index 0–3 for external sensors. Leave unconfirmed channels at “-”. Timed controls require power access. Duration, start and stop were tested on profile 2/11. Check operation at the panel.",
         "data": {
           "internal_humidity": "Internal humidity · parameter",
           "external_1_humidity": "External 1 · Humidity",

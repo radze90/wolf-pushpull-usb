@@ -305,7 +305,7 @@
     "step": {
       "init": {
         "title": "Bedienung und Messkanäle",
-        "description": "Vor Freigabe Automationen prüfen. Aus/Ein erst nach geprüftem Rückweg. Nur mit dokumentiertem Vergleich zur WOLF-Anzeige zuordnen. Extern den USB-Index 0–3 angeben. Offene Zuordnungen auf „-“ lassen. Zeitfunktionen erfordern „Stufen und dauerhaftes Aus/Ein“. USB-Befehle sind experimentell. Einzeln am Gerät prüfen.",
+        "description": "Vor Freigabe Automationen prüfen. Aus/Ein erst nach geprüftem Rückweg. Nur mit dokumentiertem Vergleich zur WOLF-Anzeige zuordnen. Extern den USB-Index 0–3 angeben. Offene Zuordnungen auf „-“ lassen. Zeitfunktionen erfordern „Stufen und dauerhaftes Aus/Ein“. Dauer, Start und Abbruch wurden mit Profil 2/11 getestet. Funktion am Gerät prüfen.",
         "data": {
           "internal_humidity": "Interne Feuchte · Parameter",
           "external_1_humidity": "Extern 1 · Feuchte",

@@ -1,85 +1,31 @@
-# WOLF FWL-PushPull RLS-K
+# WOLF FWL-PushPull über USB
 
-Die inoffizielle Home-Assistant-Integration steuert die **FWL-PushPull RLS-K** lokal über USB.
-Sie regelt die gemeinsame Lüftungsstufe, schaltet Nachtruhe und Stoßlüftung
-und zeigt die PP45-Kanäle als Gruppe und die TwinUnits als eigene Geräte an.
+Lüftungsstufen, Einschlafmodus und Stoßlüftung der WOLF FWL-PushPull direkt über USB in Home Assistant steuern.
 
-[Parameter in Home Assistant](docs/home-assistant.md) · [Kommandozeile und Sicherungen](docs/cli.md) · [USB-Katalog](PARAMETER.md) · [Änderungen](CHANGELOG.md)
+**Version 0.6.1 für Home Assistant.** Die RLS-K regelt die Anlage. HA zeigt den Betriebszustand, die gemeinsame Stufe, Wartung und Störungen sowie die erkannten Geräteplätze an. Unterstützt wird das kabelgebundene System mit RLS-K, PP30, PP45 und Erweiterungen. Geprüft wird auf PP2x `24a8:0000`, Seriennummer, Modell, Versionsfelder 2/11 und das Profil mit 282 IDs.
 
-## Kompatibilität
+**Bei Neueinrichtung nur Lesen.** Bestehende Stufenfreigaben bleiben erhalten. Beide Zeitfunktionen sind zunächst gesperrt. Vor der Bedienfreigabe vorhandene Lüfterautomationen prüfen und [Stufen sowie Aus/Ein getrennt abnehmen](docs/anlage-testen.md#3-stufen-und-dauerhaftes-ausein).
 
-| Komponente | Voraussetzung |
-|---|---|
-| Steuerung | WOLF FWL-PushPull RLS-K, USB-Gerät PP2x (`24a8:0000`), Seriennummer und passendes Profil mit 282 Parameter-IDs |
-| FWL-PushPull-45 | Ein gemeinsames Gerät für beide PWM-Kanäle mit Richtung, Soll- und Isttastgrad |
-| RLS-LT / RLS | Diagnose je Erweiterungsplatz an der RLS-K |
-| FWL-PushPull-30 | Eigenes Gerät je konfigurierter TwinUnit mit Status, Temperatur und Luftfeuchtigkeit |
-| Home Assistant | Ab 2026.3 unter Linux mit Zugriff auf das USB-HID-Gerät |
+## Auf Proxmox und in Home Assistant testen
 
-[Wie die RLS-K, das Leistungsteil und die Lüfter zusammenarbeiten](docs/home-assistant.md#gerätezuordnung)
+1. [USB-Zuordnung in der Proxmox-Shell prüfen](docs/anlage-testen.md). Die RLS-K bleibt an der HA-VM.
+2. [Testversion installieren oder 0.3.1 aktualisieren](docs/testversion.md).
+3. In HA unter **Entwicklerwerkzeuge → Aktionen** `wolf_pushpull.check` aufrufen. Die Antwort liefert Zustand, Geräteübersicht, Sperren und Messverlauf. Mit dem optionalen Feld „Beobachtung“ lassen sich Ereignisse am Wandbedienteil markieren.
 
-## Installation
+Alle Anlagenprüfungen laufen in HA. Der Proxmox-Host benötigt weder zusätzliche Pakete noch direkten USB-Zugriff auf die RLS-K.
 
-1. Die RLS-K per USB-Datenkabel anschließen. Bei Proxmox das Gerät `24a8:0000`
-   ausschließlich an die Home-Assistant-VM durchreichen.
-2. Unter **Einstellungen → Marketplace → Über Link hinzufügen** das Repository
-   `https://github.com/radze90/wolf-pushpull-usb` hinzufügen.
-   In HACS dafür **⋮ → Benutzerdefinierte Repositories → Integration** wählen.
-3. **WOLF PushPull USB** herunterladen und Home Assistant neu starten.
-4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach
-   **WOLF PushPull USB** suchen. Die erkannte Steuerung prüfen und bestätigen.
+## Was bereits funktioniert
 
-Die Integration enthält die USB-Bibliothek. Ein separater Dienst, MQTT und eine
-manuelle Python-Installation entfallen.
+- Eine gemeinsame Stufenwahl mit fünf Stufen. HA und CLI prüfen dieselben Sperren und lesen Soll und Ist nach höchstens einem Schreibversuch zurück.
+- Die Anlagenübersicht trennt Konfiguration, Rückmeldung und offene Zuordnungen. PP30 bekommen eigene Geräte. Die beiden PWM-Kanäle beschreiben die PP45-Ansteuerung. Motorlauf und angeschlossene Räume bleiben offen.
+- Ein Prüfverlauf erfasst beide Timer, Anforderungen, Eingänge, Sperren, PP30, PWM und Erweiterungen zeitlich zusammenhängend. Die Wiedergabe funktioniert offline.
 
-## Bedienung
-
-Unter **Steuerung** schaltet die Entität **Lüftung** die Anlage ein und aus.
-Beim Einschalten übernimmt sie die letzte aktive Stufe der laufenden Integration.
-Ist keine bekannt, startet sie mit Stufe 1.
-
-| Stufe | Aus | 1 | 2 | 3 | 4 | 5 |
-|---|---:|---:|---:|---:|---:|---:|
-| Anzeige in HA | 0 % | 20 % | 40 % | 60 % | 80 % | 100 % |
-
-**Nachtruhe** pausiert die Lüftung zeitweise. **Stoßlüftung** fordert zeitweise
-die höchste Stufe an. Zuerst die Dauer einstellen, dann den Schalter aktivieren.
-Für einen Stufenwechsel den laufenden Sondermodus beenden.
-
-Im [Automatikbetrieb der PP30](docs/home-assistant.md#pp30-und-pp45-vergleichen)
-regeln die TwinUnits ihren Luftstrom anhand der eigenen Sensorwerte.
-Die PP45 folgen weiter der Stufenvorgabe der RLS-K.
-
-## Einstellmöglichkeiten der RLS-K
-
-Unter **Konfiguration** stehen je nach Ausstattung folgende Einstellungen zur Verfügung.
-
-| Bereich | Parameter | Einstellbereich |
-|---|---|---|
-| PP30 | 104–106 | System- oder Automatikbetrieb, Sensor- und Tasterfunktion |
-| PP30-Taster | 121, 133 | Verzögerung 0–360 s, Dauer 0–90 min |
-| PP30-Feuchte | 129 | Untergrenze 35–45 %, Obergrenze 50–85 % |
-| Stoßlüftung | 153 | 5–90 min |
-| Filterintervall | 350 | 1–12 Monate, ohne Filterreset |
-| Nachtruhe | 401 | 15–120 min |
-| LED-Anzeige | 450–452 | Helligkeit 2–5, Standby 0–2, Wartezeit 1–6 min |
-| RLS-K-Sensoren | 901–903 | Unter- und Obergrenzen für Feuchte, CO₂ und VOC |
-
-Die [Parameterreferenz](docs/home-assistant.md) erklärt alle Bedienelemente,
-Messwerte, Diagnosecodes und Sperren. Die [CLI](docs/cli.md) ergänzt
-Konfigurationssicherungen, Vergleiche und Diagnoseexporte.
-
-## Diagnose
-
-Unter **Einstellungen → Geräte & Dienste → WOLF PushPull USB** lassen sich
-die Diagnosedaten mit den letzten zwölf Abfragen herunterladen und die
-[Debug-Protokollierung](docs/home-assistant.md#debug-protokoll) einschalten.
+**Einschlafmodus und Stoßlüftung** lassen sich einzeln freigeben. Getrennte Tasten starten und beenden die jeweilige Funktion. Die Dauer wird separat in der RLS-K gespeichert. Daueränderung, Start und Abbruch beider Funktionen wurden an einer RLS-K mit Profil 2/11 geprüft. Der natürliche Ablauf der Stoßlüftung ist noch offen. [Kurzer HA-Test und Zeitmessung](docs/anlage-testen.md#usb-test)
 
 ## Entwicklung
 
-Nach Änderungen an gemeinsamen USB-Modulen die Kopie für die Integration aktualisieren und prüfen.
+[Konzept](docs/konzept/README.md) · [Prüfkriterien](docs/konzept/pruefplan.md) · [Historische Version 0.3.1](docs/bestand/README.md) · [USB-Katalog](docs/bestand/PARAMETER.md)
 
-```bash
-python3 tools/sync_api.py
-python3 tools/sync_api.py --check
-```
+`wolf_pushpull/` enthält den USB-Kern, die Auswertung und die CLI. `custom_components/wolf_pushpull/` ist die eigenständige HA-Integration. Gemeinsame Module nur in der Quelle bearbeiten. `python3 tools/sync_api.py` aktualisiert die Kopie in `api/`, `python3 tools/sync_api.py --check` vergleicht sie. `python3 -m unittest discover -s tests -v` zeigt jeden Test einzeln. Private Aufnahmen, Seriennummern, Sicherungen und Herstellerunterlagen bleiben außerhalb des Repositorys.
+
+Für lokale Entwicklung ohne Anlage prüft `python3 tools/check.py --package` die simulierten Schnittstellen und erzeugt die ZIP unter `dist/`. [Separate CLI-Prüfungen](docs/cli-pruefung.md) setzen für Live-Daten exklusiven Gerätezugriff voraus.
