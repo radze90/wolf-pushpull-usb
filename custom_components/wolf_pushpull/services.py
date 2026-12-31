@@ -49,6 +49,7 @@ def register_checks(hass):
         return {
             **result,
             "utc": utc(frame.started),
+            "last_confirmed_command": coordinator.last_command,
             "version": list(VERSION),
             "duration_s": frame.duration,
             "failed": frame.failed,
@@ -61,6 +62,8 @@ def register_checks(hass):
             "blocked": coordinator.reason(),
             "device_block": blocked(main),
             "access": coordinator.access,
+            "timer_controls": {kind: coordinator.enabled(kind)
+                               for kind in ("night", "boost")},
             "recording": coordinator.recording,
             "missing": frame.export()["missing"],
             "off_allowed": main.get("off_allowed"),

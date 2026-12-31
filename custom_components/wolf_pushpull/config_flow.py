@@ -79,12 +79,15 @@ class WolfOptionsFlow(config_entries.OptionsFlowWithReload):
         errors = {}
         if user_input is not None:
             access = user_input.pop("access", "read")
+            controls = {key: user_input.pop(key, False) is True and access == "power"
+                        for key in ("night_controls", "boost_controls")}
             channels = {k: int(v) for k, v in user_input.items() if v != "-"}
             assigned = [(key.split("_")[-1], sub)
                         for key, sub in channels.items() if key.startswith("external_")]
             if len(assigned) == len(set(assigned)):
                 return self.async_create_entry(
                     title="", data={
+                        **controls,
                         "channels": channels,
                         "access": access,
                         "setup": coordinator.data.main.get("sensor_setup"),
@@ -97,6 +100,8 @@ class WolfOptionsFlow(config_entries.OptionsFlowWithReload):
                 vol.Required("access", default=self.config_entry.options.get("access", "read")):
                     vol.In({"read": "Nur lesen", "levels": "Stufen 1–5",
                             "power": "Stufen und dauerhaftes Aus/Ein"}),
+                **{vol.Optional(key, default=self.config_entry.options.get(key, False)): bool
+                   for key in ("night_controls", "boost_controls")},
                 **{vol.Required(k, default=str(current.get(k, "-"))):
                     vol.In(["-", *choices])
                 for k, choices in fields.items()}

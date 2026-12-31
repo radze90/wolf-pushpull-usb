@@ -139,3 +139,17 @@ class Reader:
             raise ValueError(
                 "Gerätekatalog weicht vom Profil ab. types und catalog prüfen."
             )
+        self._profile_rows = table
+
+    def validate_write_block(self, pid):
+        """Prüfe den Katalogblock des Schreibziels auch bei offener Verbindung."""
+        rows = self._profile_rows
+        index = next(i for i, row in enumerate(rows) if row[0] == pid)
+        start = index // 28 * 28
+        block = rows[start:start + 28]
+        for column, param in enumerate((51, 56, 57, 58)):
+            raw = exchange(self.dev, param, self.next_id(), start, len(block))
+            if struct.unpack_from(f"<{len(block)}H", raw) != tuple(
+                row[column] for row in block
+            ):
+                raise ValueError("Parameterprofil des Schreibziels geändert")

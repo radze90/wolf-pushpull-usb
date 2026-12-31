@@ -14,9 +14,9 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 
-from .api.levels import Unconfirmed
+from .api.levels import TIMERS, Unconfirmed, timer_block
 from .api.plant import Reading, blocked, evaluate
-from .client import read_state, write_level
+from .client import Link, write_level, write_timer
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -58,6 +58,9 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
         self.serial = entry.data["serial"]
         self.inventory = Inventory(saved)
         self._usb_lock = asyncio.Lock()
+        self.link = Link(self.serial)
+        self.closed = False
+        self.last_command = None
         self._busy = False
         self._last = self._saved_level()
         self.access = entry.options.get("access", "read")
@@ -87,7 +90,7 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
         try:
             return await asyncio.shield(job)
         except asyncio.CancelledError:
-            if operation is write_level:
+            if operation in (write_level, write_timer):
                 args[-1].set()
                 self._verify = True
             await asyncio.gather(job, return_exceptions=True)
@@ -95,10 +98,12 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
 
     async def _async_update_data(self):
         async with self._usb_lock:
+            if self.closed:
+                raise UpdateFailed("USB geschlossen")
             previous = None if self._verify else self.data.frame
             try:
                 state = await self._job(
-                    read_state, self.serial, self._verify, previous,
+                    self.link.read, self._verify, previous,
                     self._mapping(),
                     self._details, self.recording,
                 )
@@ -146,26 +151,46 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
             return "Aus nicht freigegeben (152)"
         return blocked(self.data.main)
 
+    async def async_close(self):
+        self.closed = True
+        async with self._usb_lock:
+            await self._job(self.link.close)
+
+    def enabled(self, kind):
+        return (kind in TIMERS and self.access == "power"
+                and self.entry.options.get(kind + "_controls") is True)
+
+    def timer_reason(self, kind, action):
+        if not self.enabled(kind):
+            return "Zeitfunktion nicht freigegeben"
+        return timer_block(self.data.main, kind, action)
+
+    async def async_timer(self, kind, action, minutes=None):
+        await self._command(None, (kind, action, minutes))
+
     async def async_change_level(self, target):
+        await self._command(target, None)
+
+    async def _command(self, target, timer):
         if self._busy:
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="pending"
             )
         self._busy = True
         try:
-            await self._change_level(target, time.monotonic() + 15)
+            await self._change(target, timer, time.monotonic())
         finally:
             self._busy = False
 
-    async def _change_level(self, target, deadline):
+    async def _change(self, target, timer, started):
         failure = None
         async with self._usb_lock:
-            if not self.last_update_success or self._verify:
+            if self.closed or not self.last_update_success or self._verify:
                 raise HomeAssistantError(
                     translation_domain=DOMAIN, translation_key="offline"
                 )
-            reason = self.reason(target)
-            if (not reason and target is None and not self._last
+            reason = self.timer_reason(*timer[:2]) if timer else self.reason(target)
+            if (not timer and not reason and target is None and not self._last
                     and self.data.main.get("level") == 0):
                 reason = "Bitte ausdrücklich Stufe 1–5 wählen"
             if reason:
@@ -173,17 +198,29 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
                     translation_domain=DOMAIN, translation_key="not_sent",
                     translation_placeholders={"reason": reason},
                 )
+            acquired = time.monotonic()
             try:
+                job = ((write_timer, self.link, *timer) if timer else
+                       (write_level, self.link, target, self._last))
                 remembered, feedback, sent = await self._job(
-                    write_level, self.serial, target, self._last, deadline, Event()
+                    *job, started + 15, Event()
                 )
             except (ValueError, OSError) as err:
                 failure = err
                 self._verify = True
             else:
-                self._last = remembered
-                resume = self.entry.data.get("resume", {})
                 if sent:
+                    self.last_command = {
+                        "action": "_".join(timer[:2]) if timer else "level",
+                        "queue_s": round(acquired - started, 3),
+                        "send_s": round(self.link.session.write_started - started, 3),
+                        "confirmed_s": round(time.monotonic() - started, 3),
+                        "profile_reused": self.link.session.profile_current,
+                    }
+                if not timer:
+                    self._last = remembered
+                resume = self.entry.data.get("resume", {})
+                if sent and not timer:
                     resume = ({"serial": self.serial, "level": remembered}
                               if target == 0 and remembered else {})
                     if self.recording:
@@ -195,6 +232,9 @@ class WolfCoordinator(DataUpdateCoordinator[Reading]):
                     self.hass.config_entries.async_update_entry(
                         self.entry, data={**self.entry.data, "resume": resume}
                     )
+                if timer and sent and self.recording:
+                    self.history.append({"started": time.time(),
+                                         "note": f"HA confirmed {timer[0]} {timer[1]}"})
                 frame = deepcopy(self.data.frame)
                 for key, stamp in feedback.times.items():
                     frame.put(key, feedback.values.get(key), stamp,

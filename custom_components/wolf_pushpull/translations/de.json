@@ -277,13 +277,35 @@
       "remaining_minutes": {
         "name": "Restzeit der Zeitfunktion"
       }
+    },
+    "button": {
+      "night_start": {
+        "name": "Einschlafmodus starten"
+      },
+      "night_stop": {
+        "name": "Einschlafmodus beenden"
+      },
+      "boost_start": {
+        "name": "Stoßlüftung starten"
+      },
+      "boost_stop": {
+        "name": "Stoßlüftung beenden"
+      }
+    },
+    "number": {
+      "night_minutes": {
+        "name": "Einschlafmodus · Dauer einstellen"
+      },
+      "boost_minutes": {
+        "name": "Stoßlüftung · Dauer einstellen"
+      }
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Bedienung und Messkanäle",
-        "description": "Vor Freigabe Automationen prüfen. Aus/Ein erst nach geprüftem Rückweg. Nur mit dokumentiertem Vergleich zur WOLF-Anzeige zuordnen. Extern den USB-Index 0–3 angeben. Offene Zuordnungen auf „-“ lassen.",
+        "description": "Vor Freigabe Automationen prüfen. Aus/Ein erst nach geprüftem Rückweg. Nur mit dokumentiertem Vergleich zur WOLF-Anzeige zuordnen. Extern den USB-Index 0–3 angeben. Offene Zuordnungen auf „-“ lassen. Zeitfunktionen erfordern „Stufen und dauerhaftes Aus/Ein“. USB-Befehle sind experimentell. Einzeln am Gerät prüfen.",
         "data": {
           "internal_humidity": "Interne Feuchte · Parameter",
           "external_1_humidity": "Extern 1 · Feuchte",
@@ -295,7 +317,9 @@
           "external_3_humidity": "Extern 3 · Feuchte",
           "external_3_co2": "Extern 3 · CO₂",
           "external_3_voc": "Extern 3 · VOC",
-          "access": "Bedienfreigabe"
+          "access": "Bedienfreigabe",
+          "night_controls": "Einschlafmodus bedienen und Dauer ändern",
+          "boost_controls": "Stoßlüftung bedienen und Dauer ändern"
         }
       }
     },

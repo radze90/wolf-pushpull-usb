@@ -23,6 +23,7 @@ async def async_get_config_entry_diagnostics(hass, entry):
     return {
         "available": online,
         "historical": not online,
+        "last_confirmed_command": coordinator.last_command,
         "version": VERSION,
         "equipment": data.overview,
         "inventory": coordinator.inventory.active,

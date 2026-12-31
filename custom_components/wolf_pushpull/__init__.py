@@ -13,6 +13,8 @@ from .services import register_checks
 PLATFORMS = (
     Platform.BINARY_SENSOR,
     Platform.FAN,
+    Platform.BUTTON,
+    Platform.NUMBER,
     Platform.SENSOR,
 )
 
@@ -24,16 +26,23 @@ async def async_setup(hass, config):
 
 async def async_setup_entry(hass, entry):
     coordinator = WolfCoordinator(hass, entry, initial_inventory(hass, entry))
-    await coordinator.async_config_entry_first_refresh()
-    entry.runtime_data = coordinator
-    reconcile(hass, entry, coordinator.inventory.active)
-    _merge_extensions(hass, entry, coordinator.serial)
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    try:
+        await coordinator.async_config_entry_first_refresh()
+        entry.runtime_data = coordinator
+        reconcile(hass, entry, coordinator.inventory.active)
+        _merge_extensions(hass, entry, coordinator.serial)
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    except BaseException:
+        await coordinator.async_close()
+        raise
     return True
 
 
 async def async_unload_entry(hass, entry):
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        await entry.runtime_data.async_close()
+        return True
+    return False
 
 
 def _merge_extensions(hass, entry, serial):

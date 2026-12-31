@@ -206,7 +206,7 @@ def operation(data):
     return f"level_{level}" if level else "off"
 
 
-def blocked(data):
+def blocked(data, active=None):
     """Gemeinsame Sperre für Anzeige, letzte manuelle Stufe und Auftrag."""
     if not data.get("master"):
         return "Interner Bus und Masterrolle nicht bestätigt"
@@ -230,14 +230,22 @@ def blocked(data):
         return "Automatik aktiv"
     if data.get("off_timer") != 0 or data.get("operation") == "shutdown":
         return "Abschaltung gemeldet oder ungeklärt (252/283/284/Eingang)"
-    if data.get("operation") == "night":
-        return "Einschlafmodus aktiv"
-    if data.get("operation") == "boost":
-        return "Stoßlüftung aktiv"
-    if any(data.get(k) for k in ("boost", "boost_timer", "night_timer")):
-        return "Zeitfunktion angefordert oder Restzeit gemeldet"
-    if data.get("operation") == "unclear":
-        return "Betriebsart, Automatik oder Soll-/Istzustand ungeklärt"
+    if active is not None:
+        mode = data.get("mode")
+        if (active not in ("night", "boost") or data.get("operation") != active
+                or mode is None or data.get("mode_target") != mode
+                or data.get(f"automatic_{mode}") != 0
+                or data.get("target") not in range(1, 6)):
+            return "Zeitfunktion oder manuelle Rückkehrstufe unklar"
+    else:
+        if data.get("operation") == "night":
+            return "Einschlafmodus aktiv"
+        if data.get("operation") == "boost":
+            return "Stoßlüftung aktiv"
+        if any(data.get(k) for k in ("boost", "boost_timer", "night_timer")):
+            return "Zeitfunktion angefordert oder Restzeit gemeldet"
+        if data.get("operation") == "unclear":
+            return "Betriebsart, Automatik oder Soll-/Istzustand ungeklärt"
     if any(data.get(k) is None for k in (
         "off_active", "master_off", "inverted", "external_input", "off_allowed"
     )):

@@ -277,13 +277,35 @@
       "remaining_minutes": {
         "name": "Time remaining"
       }
+    },
+    "button": {
+      "night_start": {
+        "name": "Start sleep mode"
+      },
+      "night_stop": {
+        "name": "Stop sleep mode"
+      },
+      "boost_start": {
+        "name": "Start boost"
+      },
+      "boost_stop": {
+        "name": "Stop boost"
+      }
+    },
+    "number": {
+      "night_minutes": {
+        "name": "Sleep mode duration setting"
+      },
+      "boost_minutes": {
+        "name": "Boost duration setting"
+      }
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Controls and sensors",
-        "description": "Check automations before enabling controls. Use documented comparisons with the WOLF display only. Choose USB index 0–3 for external sensors. Leave unconfirmed channels at “-”.",
+        "description": "Check automations before enabling controls. Use documented comparisons with the WOLF display only. Choose USB index 0–3 for external sensors. Leave unconfirmed channels at “-”. Timed controls require power access. USB commands are experimental. Verify each at the panel.",
         "data": {
           "internal_humidity": "Internal humidity · parameter",
           "external_1_humidity": "External 1 · Humidity",
@@ -295,7 +317,9 @@
           "external_3_humidity": "External 3 · Humidity",
           "external_3_co2": "External 3 · CO₂",
           "external_3_voc": "External 3 · VOC",
-          "access": "Control access"
+          "access": "Control access",
+          "night_controls": "Sleep mode controls and duration",
+          "boost_controls": "Boost controls and duration"
         }
       }
     },
