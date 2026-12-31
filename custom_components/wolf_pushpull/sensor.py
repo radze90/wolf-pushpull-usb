@@ -11,7 +11,7 @@ from .entity import WolfEntity, add_measurements
 
 STATES = ("off", "level_1", "level_2", "level_3", "level_4", "level_5",
           "intensive", "disconnected", "button", "exhaust", "sensor", "night")
-OPERATIONS = (*STATES[:6], "automatic", "shutdown", "unclear")
+OPERATIONS = (*STATES[:6], "automatic", "shutdown", "night", "boost", "unclear")
 DIAGNOSTIC = EntityCategory.DIAGNOSTIC
 
 
@@ -46,6 +46,10 @@ def climate(key):
 
 MAIN = (
     enum("operation", OPERATIONS),
+    SensorEntityDescription(
+        key="remaining_minutes", device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+    ),
     enum("overview", ("internal_master", "unconfirmed"), DIAGNOSTIC),
     SensorEntityDescription(
         key="filter_days", device_class=SensorDeviceClass.DURATION,

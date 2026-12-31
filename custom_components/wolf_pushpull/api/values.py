@@ -63,7 +63,7 @@ def render(key: str, item: dict) -> str:
     if pid == 137 and value in range(len(TWIN_STATES)):
         return f"{TWIN_STATES[value]} ({value})"
     if pid in (253, 260):
-        return f"{value} (Rohwert, Zeitskala ungeprüft)"
+        return f"{value} ms (Profil 2/11)"
     if pid == 250:  # Gemessen in ms, abweichend vom Katalog.
         return f"{value / 1000:.3f} s"
     if unit == "(1/10)s":

@@ -55,6 +55,8 @@ def register_checks(hass):
             "equipment": state.overview,
             "operation": main["operation"],
             "level": main.get("level"),
+            "level_raw": main.get("level_raw"),
+            "remaining_minutes": main.get("remaining_minutes"),
             "target": main.get("target"),
             "blocked": coordinator.reason(),
             "device_block": blocked(main),

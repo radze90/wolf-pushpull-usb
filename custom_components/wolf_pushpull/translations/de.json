@@ -232,7 +232,9 @@
           "level_5": "Stufe 5",
           "automatic": "Automatik",
           "unclear": "Status unklar",
-          "shutdown": "Abschaltung gemeldet · Bedienfeld prüfen"
+          "shutdown": "Abschaltung gemeldet · Bedienfeld prüfen",
+          "night": "Einschlafmodus",
+          "boost": "Stoßlüftung"
         }
       },
       "overview": {
@@ -271,6 +273,9 @@
       },
       "external_3_voc": {
         "name": "Extern 3 · VOC"
+      },
+      "remaining_minutes": {
+        "name": "Restzeit der Zeitfunktion"
       }
     }
   },

@@ -232,7 +232,9 @@
           "level_5": "Level 5",
           "automatic": "Automatic",
           "unclear": "Uncertain state",
-          "shutdown": "Shutdown indicated · check wall control"
+          "shutdown": "Shutdown indicated · check wall control",
+          "night": "Sleep mode",
+          "boost": "Boost"
         }
       },
       "overview": {
@@ -271,6 +273,9 @@
       },
       "external_3_voc": {
         "name": "External 3 · VOC"
+      },
+      "remaining_minutes": {
+        "name": "Time remaining"
       }
     }
   },

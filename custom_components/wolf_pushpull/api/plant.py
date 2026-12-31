@@ -170,15 +170,26 @@ def external_off(data):
 
 
 def operation(data):
-    """Unbestätigte Timer haben keinen Zustandsnamen und keine Zeitskala."""
+    """Profil 2/11: Die Anforderung 209 blieb auch nach Ablauf gesetzt."""
     if any(data.get(k) is None for k in ("off_timer", "off_active", "master_off")):
         return "unclear"
     if (external_off(data) or data.get("off_active") or data.get("master_off")
             or data.get("off_timer")):
         return "shutdown"
-    if any(data.get(k) != 0 for k in (
-        "night", "boost", "night_timer", "boost_timer", "manual_timer"
-    )):
+    night = data.get("night_timer")
+    boost = data.get("boost_timer")
+    if (None in (night, boost, data.get("night"), data.get("boost"))
+            or data.get("manual_timer") != 0 or external_off(data) is None):
+        return "unclear"
+    if night or boost:
+        if (night and not boost and data["boost"] == 0
+                and data.get("level_raw") == 7 and night <= 120 * 60000):
+            return "night"
+        if (boost and not night and data.get("level_raw") == 6
+                and boost <= 90 * 60000):
+            return "boost"
+        return "unclear"
+    if data["boost"]:
         return "unclear"
     mode = data.get("mode")
     level = data.get("level")
@@ -219,7 +230,11 @@ def blocked(data):
         return "Automatik aktiv"
     if data.get("off_timer") != 0 or data.get("operation") == "shutdown":
         return "Abschaltung gemeldet oder ungeklärt (252/283/284/Eingang)"
-    if any(data.get(k) for k in ("boost", "night", "boost_timer", "night_timer")):
+    if data.get("operation") == "night":
+        return "Einschlafmodus aktiv"
+    if data.get("operation") == "boost":
+        return "Stoßlüftung aktiv"
+    if any(data.get(k) for k in ("boost", "boost_timer", "night_timer")):
         return "Zeitfunktion angefordert oder Restzeit gemeldet"
     if data.get("operation") == "unclear":
         return "Betriebsart, Automatik oder Soll-/Istzustand ungeklärt"
@@ -242,6 +257,11 @@ def controller(frame):
     if "pp45_setting" in data:
         data["pp45_setting"] = PP45_COUNTS[data["pp45_setting"]]
     data["operation"] = operation(data)
+    if data["operation"] in ("night", "boost"):
+        timer = data[data["operation"] + "_timer"]
+        data["remaining_minutes"] = math.ceil(timer / 60000)
+    elif data["operation"] not in ("unclear", "shutdown"):
+        data["remaining_minutes"] = 0
     return data
 
 
@@ -358,7 +378,7 @@ def evaluate(frame, now, mapping=None):
             for i in range(1, setup[1] + 1)
         ] if setup else None,
         "time_functions": {
-            "verified": False, "excludes_lt": True,
+            "usb_commands_verified": False, "excludes_lt": True,
             "pp30_system_mode": data["twin_mode"] == 1 if "twin_mode" in data else None,
         },
     }
